@@ -1,0 +1,209 @@
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+:root {
+    --primary-color: #2c3e50;
+    --secondary-color: #3498db;
+    --success-color: #27ae60;
+    --danger-color: #e74c3c;
+    --warning-color: #f39c12;
+    --bg-light: #ecf0f1;
+    --text-dark: #2c3e50;
+    --border-color: #bdc3c7;
+    --shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+.login-container {
+    background: white;
+    border-radius: 20px;
+    padding: 50px 40px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    width: 100%;
+    max-width: 450px;
+    animation: fadeIn 0.5s ease;
+}
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(-20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+.login-header {
+    text-align: center;
+    margin-bottom: 40px;
+}
+.logo {
+    font-size: 60px;
+    margin-bottom: 10px;
+    animation: bounce 1s ease infinite;
+}
+.logo img {
+    width: 100px;
+    height: auto;
+    border-radius: 50%;
+    border: 2px solid var(--bg-light);
+}
+@keyframes bounce {
+    0%, 100% {
+        transform: translateY(0);
+    }
+    50% {
+        transform: translateY(-10px);
+    }
+}
+.login-subtitle {
+    color: #666;
+    font-size: 16px;
+}
+.form-group {
+    margin-bottom: 25px;
+    position: relative;
+}
+.form-label {
+    display: block;
+    margin-bottom: 8px;
+    color: #333;
+    font-weight: 600;
+    font-size: 14px;
+}
+.form-input {
+    width: 100%;
+    padding: 14px 18px;
+    padding-left: 45px;
+    border: 2px solid #e0e0e0;
+    border-radius: 10px;
+    font-size: 15px;
+    transition: all 0.3s ease;
+    outline: none;
+}
+.form-input:focus {
+    border-color: #667eea;
+    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+}
+.input-icon {
+    position: absolute;
+    left: 15px;
+    top: 40px;
+    color: #999;
+    font-size: 18px;
+}
+.btn-login {
+    width: 100%;
+    padding: 15px;
+    background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    margin-top: 10px;
+}
+.btn-login:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+}
+.btn-login:active {
+    transform: translateY(0);
+}
+.forgot-password {
+    text-align: center;
+    margin-top: 20px;
+}
+.forgot-password a {
+    color: #667eea;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+    transition: color 0.3s ease;
+}
+.forgot-password a:hover {
+    color: #764ba2;
+}
+.demo-accounts {
+    margin-top: 30px;
+    padding: 20px;
+    background: #f8f9fa;
+    border-radius: 10px;
+    font-size: 13px;
+    color: #666;
+}
+.demo-accounts strong {
+    color: #333;
+    display: block;
+    margin-bottom: 10px;
+    font-size: 14px;
+}
+.demo-account {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 0;
+    border-bottom: 1px solid #e0e0e0;
+}
+.demo-account:last-child {
+    border-bottom: none;
+}
+.demo-label {
+    font-weight: 600;
+    color: #667eea;
+}
+.error-message {
+    background: #fee;
+    color: #c33;
+    padding: 12px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    font-size: 14px;
+    display: none;
+    animation: shake 0.5s ease;
+}
+@keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-10px); }
+    75% { transform: translateX(10px); }
+}
+.success-message {
+    background: #efe;
+    color: #3c3;
+    padding: 12px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    font-size: 14px;
+    display: none;
+}
+/* Responsive */
+@media (max-width: 768px) {
+    .login-container {
+        padding: 40px 30px;
+    }
+    .login-title {
+        font-size: 28px;
+    }
+    .logo {
+        font-size: 50px;
+    }
+}
+@media (max-width: 480px) {
+    .login-container {
+        padding: 30px 20px;
+    }
+    .demo-accounts {
+        font-size: 12px;
+    }
+}

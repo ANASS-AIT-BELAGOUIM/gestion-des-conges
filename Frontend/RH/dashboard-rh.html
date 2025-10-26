@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard RH</title>
+    <link rel="icon" href="../../image/ofppt-logo.png">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/dashboard-rh.css">
+</head>
+<body>
+    <!-- HEADER -->
+    <header class="header">
+        <button class="menu-toggle" onclick="toggleSidebar()">
+            <i class="fas fa-bars"></i>
+        </button>
+        <h1>
+            <img class="img-header" src="../../image/ofppt-logo.png" alt="">
+            Gestion des Congés - RH
+        </h1>
+        <div class="header-right">
+            <div class="user-info">
+                <div class="user-avatar">
+                    <i class="fa-solid fa-user"></i>
+                </div>
+                    <span class="user-name" id="userName">Jean Dupont</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- NOTIFICATION -->
+    <div class="notification" id="notification">
+        <i class="notification-icon fas fa-check-circle"></i>
+        <div>
+            <strong id="notificationTitle">Succès</strong>
+            <p id="notificationMessage">Opération effectuée avec succès</p>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- SIDEBAR -->
+        <aside class="sidebar" id="sidebar">
+            <nav>
+                <a href="#" class="active" data-section="dashboard">
+                    <i class="fas fa-chart-line"></i>
+                    Tableau de bord
+                </a>
+                <a href="#" data-section="employees">
+                    <i class="fas fa-users"></i>
+                    Gestion des employés
+                </a>
+                <a href="#" data-section="requests">
+                    <i class="fas fa-clipboard-list"></i>
+                    Validation des demandes
+                </a>
+                <a href="#" data-section="config">
+                    <i class="fas fa-cog"></i>
+                    Configuration
+                </a>
+            </nav>
+            <div class="logout-section">
+                <nav>
+                    <a href="index.html">
+                        <i class="fas fa-sign-out-alt"></i>
+                        Déconnexion
+                    </a>
+                </nav>
+            </div>
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <main class="main-content">
+            <!-- DASHBOARD -->
+            <section id="dashboard" class="section active">
+                <div class="section-header">
+                    <h2>Tableau de bord</h2>
+                    <p>Vue d'ensemble de la gestion des congés</p>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon blue">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 id="totalEmployees">12</h3>
+                            <p>Employés actifs</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon orange">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 id="pendingRequests">3</h3>
+                            <p>Demandes en attente</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon green">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 id="approvedRequests">7</h3>
+                            <p>Demandes approuvées</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon red">
+                            <i class="fas fa-times-circle"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 id="rejectedRequests">4</h3>
+                            <p>Demandes refusées</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                        <h3 style="margin-bottom: 1rem; color: var(--primary-color);">Demandes récentes</h3>
+                        <button class="button-nouvelle" onclick="showSection('request')">
+                            <i class="fas fa-plus"></i>
+                            Ajouter un employé
+                        </button>
+                    </div>
+                    
+                    <div class="table-container">
+                        <table id="dashboardTable">
+                            <thead>
+                                <tr>
+                                    <th>Employé</th>
+                                    <th>Type</th>
+                                    <th>Dates</th>
+                                    <th>Statut</th>
+                                </tr>
+                            </thead>
+                            <tbody id="dashboardTableBody">
+                                <tr></tr>
+                                    <td>John Doe</td>
+                                    <td>Congé annuel</td>
+                                    <td>01/01/2023 - 10/01/2023</td>
+                                    <td class="status-approved">Approuvé</td>
+                                </tr>
+                                <tr>
+                                    <td>Jane Smith</td>
+                                    <td>Congé maladie</td>
+                                    <td>05/02/2023 - 07/02/2023</td>
+                                    <td class="status-pending">En attente</td>
+                                </tr>
+                                <tr>
+                                    <td>Bob Johnson</td>
+                                    <td>Congé parental</td>
+                                    <td>15/03/2023 - 30/03/2023</td>
+                                    <td class="status-rejected">Refusé</td>
+                                </tr>
+                                <tr>
+                                    <td>Amina El Fassi</td>
+                                    <td>Congé annuel</td>
+                                    <td>01/07/2024 - 15/07/2024</td>
+                                    <td class="status-approved">Approuvé</td>
+                                </tr>
+                                <tr>
+                                    <td>Youssef Benali</td>
+                                    <td>Congé maladie</td>
+                                    <td>10/09/2024 - 14/09/2024</td>
+                                    <td class="status-pending">En attente</td>
+                                </tr>
+                                <tr>
+                                    <td>Salma Haddad</td>
+                                    <td>Congé exceptionnel</td>
+                                    <td>05/05/2024 - 06/05/2024</td>
+                                    <td class="status-approved">Approuvé</td>
+                                </tr>           
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+</body>
+</html>
