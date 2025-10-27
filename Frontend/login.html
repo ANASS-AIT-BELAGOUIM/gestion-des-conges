@@ -17,7 +17,7 @@
         <div id="errorMessage" class="error-message"></div>
         <div id="successMessage" class="success-message"></div>
 
-        <form id="loginForm">
+        <form id="loginForm" method="post" action="/backend/login.php">
             <div class="form-group">
                 <label class="form-label">Email / Identifiant</label>
                 <span class="input-icon">📧</span>
@@ -28,6 +28,7 @@
                     placeholder="votre.email@ofppt.ma"
                     required 
                     autocomplete="email"
+                    name="email"
                 />
             </div>
 
@@ -41,6 +42,7 @@
                     placeholder="••••••••"
                     required 
                     autocomplete="current-password"
+                    name="password
                 />
             </div>
 
