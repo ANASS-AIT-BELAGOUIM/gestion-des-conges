@@ -94,7 +94,7 @@
 
   <script>
     setTimeout(() => {
-      window.location.href = "Frontend/login.html";
+      window.location.href = "Frontend/login.php";
     }, 3000);
   </script>
 </body>

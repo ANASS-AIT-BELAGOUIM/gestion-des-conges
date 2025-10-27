@@ -1,22 +1,32 @@
 <?php 
-require 'vendor/autoload.php';
+require '../vendor/autoload.php';
 use MongoDB\Client;
-if(isset($_POST['email']) and isset($_POST['password'])){
+
+if (isset($_POST['email']) && isset($_POST['password'])) {
+
     $client = new Client("mongodb://localhost:27017");
-    $db = $client->gestionGonge;
-    $findeOne = $collection->finde([
-    'email' => $_POST["email"],
-    'password' => $_POST["password"]
+    $db = $client->gestionConge; 
+    $collection = $db->users;
+    $user = $collection->findOne([
+        'email' => $_POST["email"],
+        'password' => $_POST["password"]
     ]);
-    if($findeOne){
-        if($findeOne.type_salaire== 'employe'){
-            header('location:/Frontend/Employe/dashboard-employe.html?'.$findeOne._id);
-        }else{
-            header('location:/Frontend/RH/dashboard-rh.html'.$findeOne._id);
+
+    if ($user) {
+        $id = (string)$user['_id'];
+
+        if ($user['type_salaire'] == 'employe') {
+            header("Location: ../Frontend/Employe/dashboard-employe.html?id=$id");
+            exit;
+        } else {
+            header("Location: ../Frontend/RH/dashboard-rh.html?id=$id");
+            exit;
         }
+    } else {
+        echo "email ou mot de passe incorrect.";
     }
+} else {
+    header("Location: /index.php");
+    exit;
 }
-
-
-
 ?>

@@ -17,7 +17,7 @@
         <div id="errorMessage" class="error-message"></div>
         <div id="successMessage" class="success-message"></div>
 
-        <form id="loginForm" method="post" action="/backend/login.php">
+        <form id="loginForm" method="post" action="../backend/login.php">
             <div class="form-group">
                 <label class="form-label">Email / Identifiant</label>
                 <span class="input-icon">📧</span>
@@ -42,11 +42,11 @@
                     placeholder="••••••••"
                     required 
                     autocomplete="current-password"
-                    name="password
+                    name="password"
                 />
             </div>
 
-            <button type="submit" class="btn-login">
+            <button type='submit' class='btn-login'>
                 Se connecter
             </button>
         </form>
