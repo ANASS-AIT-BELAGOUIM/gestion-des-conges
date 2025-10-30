@@ -16,7 +16,7 @@
         </button>
         <h1>
             <img class="img-header" src="../../image/ofppt-logo.png" alt="">
-            Gestion des Congés - Employé
+            Gestion des Congés
         </h1>
         <div class="header-right">
             <div class="user-info">
@@ -41,15 +41,15 @@
         <!-- SIDEBAR -->
         <aside class="sidebar" id="sidebar">
             <nav>
-                <a href="#" class="active" data-section="dashboard">
+                <a href="dashboard-employe.html" class="active" data-section="dashboard">
                     <i class="fas fa-chart-line"></i>
                     Tableau de bord
                 </a>
-                <a href="#" data-section="request">
+                <a href="Nouvelle_demande.html" data-section="request">
                     <i class="fa-solid fa-plus"></i>
                     Nouvelle demande
                 </a>
-                <a href="#" data-section="history">
+                <a href="Historique.html" data-section="history">
                     <i class="fas fa-history"></i>
                     Historique
                 </a>
@@ -115,7 +115,7 @@
                 <div class="card">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
                         <h3 style="color: var(--primary-color);">Demandes récentes</h3>
-                        <button class="button-nouvelle" onclick="showSection('request')">
+                        <button class="button-nouvelle" onclick="window.location.href='Nouvelle_demande.html'">
                             <i class="fas fa-plus"></i>
                             Nouvelle demande
                         </button>
@@ -203,5 +203,61 @@
             </section>
         </main>
     </div>
+     <script>
+        // Toggle Sidebar
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('active');
+        }
+
+        // File Upload Display
+        document.getElementById('attachment').addEventListener('change', function(e) {
+            const fileName = document.getElementById('fileName');
+            const fileNameSpan = fileName.querySelector('span');
+            
+            if (e.target.files.length > 0) {
+                fileNameSpan.textContent = e.target.files[0].name;
+                fileName.classList.add('active');
+            } else {
+                fileNameSpan.textContent = 'Aucun fichier sélectionné';
+                fileName.classList.remove('active');
+            }
+        });
+
+        // Calculate Duration
+        document.getElementById('startDate').addEventListener('change', calculateDuration);
+        document.getElementById('endDate').addEventListener('change', calculateDuration);
+
+        function calculateDuration() {
+            const startDate = new Date(document.getElementById('startDate').value);
+            const endDate = new Date(document.getElementById('endDate').value);
+            
+            if (startDate && endDate && endDate >= startDate) {
+                const timeDiff = endDate.getTime() - startDate.getTime();
+                const daysDiff = Math.ceil(timeDiff / (1000 * 3600 * 24)) + 1;
+                document.querySelector('input[readonly]').value = daysDiff + ' jour' + (daysDiff > 1 ? 's' : '');
+            }
+        }
+
+        // Form Submission
+        document.getElementById('leaveRequestForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Show notification
+            const notification = document.getElementById('notification');
+            document.getElementById('notificationTitle').textContent = 'Succès';
+            document.getElementById('notificationMessage').textContent = 'Votre demande de congé a été soumise avec succès';
+            notification.className = 'notification success active';
+            
+            setTimeout(() => {
+                notification.classList.remove('active');
+                window.location.href = 'dashboard-employe.html';
+            }, 3000);
+        });
+
+        // Close notification on click
+        document.getElementById('notification').addEventListener('click', function() {
+            this.classList.remove('active');
+        });
+    </script>
 </body>
 </html>
