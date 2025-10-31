@@ -41,22 +41,22 @@
         <!-- SIDEBAR -->
         <aside class="sidebar" id="sidebar">
             <nav>
-                <a href="dashboard-employe.html">
+                <a href="dashboard-employe.php">
                     <i class="fas fa-chart-line"></i>
                     Tableau de bord
                 </a>
-                <a href="Nouvelle_demande.html">
+                <a href="Nouvelle_demande.php">
                     <i class="fa-solid fa-plus"></i>
                     Nouvelle demande
                 </a>
-                <a href="Historique.html" class="active">
+                <a href="Historique.php" class="active">
                     <i class="fas fa-history"></i>
                     Historique
                 </a>
             </nav>
             <div class="logout-section">
                 <nav>
-                    <a href="index.html">
+                    <a href="index.php">
                         <i class="fas fa-sign-out-alt"></i>
                         Déconnexion
                     </a>

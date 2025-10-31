@@ -1,3 +1,15 @@
+<?php
+    session_start();
+    if(!$_SESSION['_id']){
+        header("location:../login.php");
+        exit;
+    }
+    require("../../backend/connection.php");
+    $collection = $db->users;
+    $findeOne = $collection->findOne([
+        '_id'=>$_SESSION['_id']
+    ]);
+?>
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -23,7 +35,7 @@
                 <div class="user-avatar">
                     <i class="fas fa-user"></i>
                 </div>
-                <span class="user-name">Jean Dupont</span>
+                <span class="user-name"><?php echo  $findeOne["nom"].' '.$findeOne['prenom']?></span>
             </div>
         </div>
     </header>
@@ -41,22 +53,22 @@
         <!-- SIDEBAR -->
         <aside class="sidebar" id="sidebar">
             <nav>
-                <a href="dashboard-employe.html">
+                <a href="dashboard-employe.php">
                     <i class="fas fa-chart-line"></i>
                     Tableau de bord
                 </a>
-                <a href="Nouvelle_demande.html" class="active">
+                <a href="Nouvelle_demande.php" class="active">
                     <i class="fa-solid fa-plus"></i>
                     Nouvelle demande
                 </a>
-                <a href="Historique.html">
+                <a href="Historique.php">
                     <i class="fas fa-history"></i>
                     Historique
                 </a>
             </nav>
             <div class="logout-section">
                 <nav>
-                    <a href="index.html">
+                    <a href="index.php">
                         <i class="fas fa-sign-out-alt"></i>
                         Déconnexion
                     </a>
