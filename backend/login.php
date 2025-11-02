@@ -20,7 +20,7 @@ if(isset($_POST['email']) and isset($_POST['password'])){
         echo "erore";
     }
 }else{
-    header("location:/index.php");
+    header("location:../index.php");
 
 }
 

@@ -99,7 +99,7 @@
                 </h3>
                 <div class="solde-grid">
                     <div class="solde-item">
-                        <h4>25</h4>
+                        <h4><?php echo $findeOne['solde']?></h4>
                         <p>Solde total</p>
                     </div>
                     <div class="solde-item">
@@ -120,20 +120,20 @@
                     Informations de la demande
                 </h3>
 
-                <form id="leaveRequestForm">
+                <form id="leaveRequestForm" action="../../backend/add_demande.php" method="post">
                     <!-- TYPE DE CONGÉ -->
                     <div class="form-group">
                         <label for="leaveType">
                             Type de congé <span class="required">*</span>
                         </label>
-                        <select id="leaveType" required>
+                        <select id="leaveType" name="type" required>
                             <option value="">Sélectionnez un type de congé</option>
                             <option value="annual">Congé Annuel</option>
                             <option value="sick">Congé Maladie</option>
                             <option value="maternity">Congé Maternité</option>
                             <option value="paternity">Congé Paternité</option>
                             <option value="training">Congé Formation</option>
-                            <option value="unpaid">Congé Sans Solde</option>
+                            <option value="unp aid">Congé Sans Solde</option>
                         </select>
                         <small>Choisissez le type de congé approprié</small>
                     </div>
@@ -141,18 +141,18 @@
                     <!-- DATES -->
                     <div class="form-row">
                         <div class="form-group">
-                            <label for="startDate">
+                            <label for="startDate" >
                                 Date de début <span class="required">*</span>
                             </label>
-                            <input type="date" id="startDate" required>
+                            <input type="date" id="startDate" name="dateDebut" required>
                             <small>Première journée d'absence</small>
                         </div>
 
                         <div class="form-group">
-                            <label for="endDate">
+                            <label for="endDate" >
                                 Date de fin <span class="required">*</span>
                             </label>
-                            <input type="date" id="endDate" required>
+                            <input type="date" id="endDate" name = "dateFin" required>
                             <small>Dernière journée d'absence</small>
                         </div>
                     </div>
@@ -160,7 +160,7 @@
                     <!-- DURÉE CALCULÉE -->
                     <div class="form-group">
                         <label>Durée totale</label>
-                        <input type="text" value="0 jours" readonly style="background: var(--bg-light); cursor: not-allowed;">
+                        <input type="text" value="0 jours" name="jour" readonly style="background: var(--bg-light); cursor: not-allowed;">
                         <small>Calculée automatiquement (jours ouvrables)</small>
                     </div>
 
@@ -179,7 +179,7 @@
                             <label for="emergencyContact">
                                 Contact d'urgence
                             </label>
-                            <input type="tel" id="emergencyContact" placeholder="+212 6XX XXX XXX">
+                            <input type="tel" id="emergencyContact" name="telephone" placeholder="+212 6XX XXX XXX">
                             <small>Numéro joignable pendant l'absence</small>
                         </div>
 
@@ -187,7 +187,7 @@
                             <label for="replacement">
                                 Remplaçant proposé
                             </label>
-                            <input type="text" id="replacement" placeholder="Nom du collègue">
+                            <input type="text" id="replacement" name="replacement" placeholder="Nom du collègue">
                             <small>Optionnel</small>
                         </div>
                     </div>
@@ -198,7 +198,7 @@
                             Pièce justificative
                         </label>
                         <div class="file-upload">
-                            <input type="file" id="attachment" accept=".pdf,.jpg,.jpeg,.png">
+                            <input type="file" id="attachment" name="attachment" accept=".pdf,.jpg,.jpeg,.png">
                             <label for="attachment" class="file-upload-label">
                                 <i class="fas fa-cloud-upload-alt"></i>
                                 <div class="file-upload-text">
@@ -216,7 +216,7 @@
 
                     <!-- ACTIONS -->
                     <div class="form-actions">
-                        <button type="button" class="btn btn-secondary btn-lg" onclick="window.location.href='dashboard-employe.html'">
+                        <button type="button" class="btn btn-secondary btn-lg" onclick="window.location.href='dashboard-employe.php'">
                             <i class="fas fa-times"></i>
                             Annuler
                         </button>
@@ -253,31 +253,62 @@
         // Calculate Duration
         document.getElementById('startDate').addEventListener('change', calculateDuration);
         document.getElementById('endDate').addEventListener('change', calculateDuration);
+        //verifier solde
+        var validDays = 0;
+        async function calculateDuration() {
+            const startInput = document.getElementById('startDate');
+            const endInput = document.getElementById('endDate');
+            const resultInput = document.querySelector('input[readonly]');
 
-        function calculateDuration() {
-            const startDate = new Date(document.getElementById('startDate').value);
-            const endDate = new Date(document.getElementById('endDate').value);
-            
-            if (startDate && endDate && endDate >= startDate) {
-                const timeDiff = endDate.getTime() - startDate.getTime();
-                const daysDiff = Math.ceil(timeDiff / (1000 * 3600 * 24)) + 1;
-                document.querySelector('input[readonly]').value = daysDiff + ' jour' + (daysDiff > 1 ? 's' : '');
+            const startDate = new Date(startInput.value);
+            const endDate = new Date(endInput.value);
+
+            if (!startDate || !endDate || endDate < startDate) {
+                resultInput.value = 'Dates invalides';
+                return;
             }
+
+            // Récupérer la liste des jours fériés depuis PHP(qui se connecte à MongoDB).
+            const res = await fetch('../../backend/get_holidays.php');
+            const holidays = await res.json(); // ["2025-01-01", "2025-05-01", ...]
+            
+            // Calculer les jours ouvrés réels(exclure les samedis, dimanches et les jours fériés).
+            validDays = 0;
+            for (let d = new Date(startDate); d <= endDate; d.setDate(d.getDate() + 1)) {
+                const dayOfWeek = d.getDay(); // 0 = الأحد, 6 = السبت
+                const iso = d.toISOString().substring(0, 10);
+
+                const isWeekend = (dayOfWeek === 0 || dayOfWeek === 6);
+                const isHoliday = holidays.includes(iso);
+
+                if (!isWeekend && !isHoliday) {
+                    validDays++;
+                }
+            }
+
+            // Afficher
+            resultInput.value = validDays + ' jour' + (validDays > 1 ? 's' : '');
         }
 
         // Form Submission
-        document.getElementById('leaveRequestForm').addEventListener('submit', function(e) {
+        document.getElementById('leaveRequestForm').addEventListener('submit', async function(e) {
             e.preventDefault();
+            const res = await fetch("../../backend/verifier_solde.php");
+            const solde_text = await res.json() ;
+            const solde = parseInt(solde_text);
             
             // Show notification
+            if(validDays>solde){
+                alert('Solde insuffisant !');
+                return;
+            }
             const notification = document.getElementById('notification');
             document.getElementById('notificationTitle').textContent = 'Succès';
             document.getElementById('notificationMessage').textContent = 'Votre demande de congé a été soumise avec succès';
             notification.className = 'notification success active';
-            
             setTimeout(() => {
                 notification.classList.remove('active');
-                window.location.href = 'dashboard-employe.html';
+                this.submit();
             }, 3000);
         });
 

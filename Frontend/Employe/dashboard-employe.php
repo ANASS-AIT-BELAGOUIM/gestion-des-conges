@@ -1,14 +1,19 @@
 <?php
     session_start();
+    use MongoDB\BSON\ObjectId;
     if(!$_SESSION['_id']){
         header("location:../login.php");
         exit;
     }
     require("../../backend/connection.php");
     $collection = $db->users;
+    $id = new ObjectId($_SESSION['_id']);
     $findeOne = $collection->findOne([
-        '_id'=>$_SESSION['_id']
+        '_id'=>$id
     ]);
+    $finde = $db->Demande->find([
+        "user_id"=>$id
+    ])
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -91,7 +96,7 @@
                             <i class="fas fa-calendar-check"></i>
                         </div>
                         <div class="stat-info">
-                            <h3 id="totalBalance">25</h3>
+                            <h3 id="totalBalance"><?php echo $findeOne['solde'] ?></h3>
                             <p>Solde total (jours)</p>
                         </div>
                     </div>
@@ -127,7 +132,7 @@
                 <div class="card">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
                         <h3 style="color: var(--primary-color);">Demandes récentes</h3>
-                        <button class="button-nouvelle" onclick="window.location.href='Nouvelle_demande.html'">
+                        <button class="button-nouvelle" onclick="window.location.href='Nouvelle_demande.php'">
                             <i class="fas fa-plus"></i>
                             Nouvelle demande
                         </button>
@@ -144,70 +149,22 @@
                                 </tr>
                             </thead>
                             <tbody id="recentRequestsBody">
-                                <tr>
-                                    <td>Congé maternité</td>
-                                    <td>01/06/2024 - 01/09/2024</td>
-                                    <td>90 jours</td>
-                                    <td class="status"><i style="color: green;" class="fas fa-check-circle"></i></td>
-                                    <td>
-                                        <button class="btn button-nouvelle btn-sm" onclick="viewDetails(4)">
-                                            <i class="fas fa-eye"></i>
-                                            Détails
-                                        </button>
-                                    </td>
-                                </tr>
-
-                                <tr>
-                                    <td>Congé formation</td>
-                                    <td>03/11/2024 - 08/11/2024</td>
-                                    <td>5 jours</td>
-                                    <td class="status"><i style="color: orange;" class="fas fa-hourglass-half"></i></td>
-                                    <td>
-                                        <button class="btn button-nouvelle btn-sm" onclick="viewDetails(6)">
-                                            <i class="fas fa-eye"></i>
-                                            Détails
-                                        </button>
-                                    </td>
-                                </tr>
-
-                                <tr>
-                                    <td>Congé urgent</td>
-                                    <td>12/12/2024 - 14/12/2024</td>
-                                    <td>2 jours</td>
-                                    <td class="status"><i style="color: red;" class="fas fa-ban"></i></td>
-                                    <td>
-                                        <button class="btn button-nouvelle btn-sm" onclick="viewDetails(7)">
-                                            <i class="fas fa-eye"></i>
-                                            Détails
-                                        </button>
-                                    </td>
-                                </tr>
-
-                                <tr>
-                                    <td>Congé urgent</td>
-                                    <td>12/12/2024 - 14/12/2024</td>
-                                    <td>2 jours</td>
-                                    <td class="status"><i style="color: red;" class="fas fa-ban"></i></td>
-                                    <td>
-                                        <button class="btn button-nouvelle btn-sm" onclick="viewDetails(7)">
-                                            <i class="fas fa-eye"></i>
-                                            Détails
-                                        </button>
-                                    </td>
-                                </tr>
-
-                                <tr>
-                                    <td>Congé urgent</td>
-                                    <td>12/12/2024 - 14/12/2024</td>
-                                    <td>2 jours</td>
-                                    <td class="status"><i style="color: red;" class="fas fa-ban"></i></td>
-                                    <td>
-                                        <button class="btn button-nouvelle btn-sm" onclick="viewDetails(7)">
-                                            <i class="fas fa-eye"></i>
-                                            Détails
-                                        </button>
-                                    </td>
-                                </tr>
+                                <?php 
+                                    foreach($finde as $doc): ?>
+                                        <tr>
+                                            <td><?php echo $doc['type'] ?></td>
+                                            <td><?php echo $doc['startDate']?> - <?php echo $doc['endDate'] ?></td>
+                                            <td><?php echo $doc['validDays'] ?></td>
+                                            <td><?php echo $doc['status'] ?></td>
+                                            <td>
+                                                <button class="btn button-nouvelle btn-sm" onclick="viewDetails(4)">
+                                                    <i class="fas fa-eye"></i>
+                                                    Détails
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    
+                                <?php endforeach?>
                             </tbody>
                         </table>
                     </div
