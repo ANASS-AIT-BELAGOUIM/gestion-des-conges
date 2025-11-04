@@ -52,7 +52,7 @@
         </form>
 
         <div class="forgot-password">
-            <a href="#" ">Mot de passe oublié ?</a>
+            <a href="#" >Mot de passe oublié ?</a>
         </div>
 
         <!-- <div class="demo-accounts">
