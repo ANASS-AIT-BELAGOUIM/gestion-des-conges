@@ -93,7 +93,7 @@
             </div>
 
             <!-- SOLDE DE CONGÉS -->
-            <div class="solde-card">
+            <!-- <div class="solde-card">
                 <h3 style="color: white; margin-bottom: 1rem;">
                     <i class="fas fa-wallet"></i> Votre solde de congés
                 </h3>
@@ -111,7 +111,7 @@
                         <p>Jours restants</p>
                     </div>
                 </div>
-            </div>
+            </div> -->
 
             <!-- FORMULAIRE DE DEMANDE -->
             <div class="card">

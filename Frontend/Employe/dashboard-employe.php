@@ -24,6 +24,95 @@
     <link rel="icon" href="../../image/ofppt-logo.png">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="css/dashboard-employe.css">
+    <style>
+         :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --success-color: #27ae60;
+            --danger-color: #e74c3c;
+            --warning-color: #f39c12;
+            --info-color: #9b59b6;
+            --bg-light: #ecf0f1;
+            --text-dark: #2c3e50;
+            --border-color: #bdc3c7;
+            --shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+                 /* MODAL */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+         .modal.active {
+            display: flex;
+        }
+         .modal-content {
+            background: white;
+            border-radius: 8px;
+            padding: 2rem;
+            max-width: 600px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: slideDown 0.3s;
+        }
+         @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+         .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid var(--border-color);
+        }
+         .modal-header h3 {
+            color: var(--primary-color);
+            font-size: 1.5rem;
+        }
+         .close-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #7f8c8d;
+        }
+         .close-btn:hover {
+            color: var(--danger-color);
+        }
+         .detail-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.8rem 0;
+            border-bottom: 1px solid var(--bg-light);
+        }
+         .detail-row:last-child {
+            border-bottom: none;
+        }
+         .detail-label {
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+         .detail-value {
+            color: #7f8c8d;
+            text-align: right;
+        }
+    </style>
 </head>
 <body>
     <!-- HEADER -->
@@ -100,7 +189,7 @@
                             <p>Solde total (jours)</p>
                         </div>
                     </div>
-                    <div class="stat-card">
+                    <!-- <div class="stat-card">
                         <div class="stat-icon green">
                             <i class="fas fa-check-circle"></i>
                         </div>
@@ -126,7 +215,7 @@
                             <h3 id="pendingCount">2</h3>
                             <p>En attente</p>
                         </div>
-                    </div>
+                    </div> -->
                 </div>
 
                 <div class="card">
@@ -157,7 +246,7 @@
                                             <td><?php echo $doc['validDays'] ?></td>
                                             <td><?php echo $doc['status'] ?></td>
                                             <td>
-                                                <button class="btn button-nouvelle btn-sm" onclick="viewDetails(4)">
+                                                <button class="btn button-nouvelle btn-sm" onclick="viewDetails('<?php echo $doc['_id'] ?>')">
                                                     <i class="fas fa-eye"></i>
                                                     Détails
                                                 </button>
@@ -172,6 +261,65 @@
             </section>
         </main>
     </div>
+<!-- MODAL DÉTAILS -->
+<div class="modal" id="detailsModal" style="display: none; position: fixed; top:0; left:0; width:100%; height:100%; background: rgba(0,0,0,0.5); z-index:1000; align-items: center; justify-content: center;">
+    <div class="modal-content" style="background: white; border-radius: 8px; padding: 2rem; max-width: 600px; width: 90%; max-height: 90vh; overflow-y: auto; animation: slideDown 0.3s;">
+        
+        <!-- HEADER -->
+        <div class="modal-header" style="display:flex; justify-content: space-between; align-items: center; margin-bottom:1.5rem; padding-bottom:1rem; border-bottom:2px solid #ecf0f1;">
+            <h3 style="color:#3498db; font-size:1.5rem; display:flex; align-items:center;">
+                <i class="fas fa-info-circle" style="margin-right:0.5rem;"></i> Détails de la demande
+            </h3>
+            <button class="close-btn" onclick="closeModal()" style="background:none; border:none; font-size:1.5rem; cursor:pointer; color:#7f8c8d;">&times;</button>
+        </div>
+
+        <!-- BODY -->
+        <div id="modalBody">
+            <div style="display:flex; justify-content: space-between; padding:0.8rem 0; border-bottom:1px solid #f1f1f1;">
+                <span style="font-weight:600; color:#2c3e50;">Référence:</span>
+                <span style="color:#7f8c8d;">#2024-018</span>
+            </div>
+            <div style="display:flex; justify-content: space-between; padding:0.8rem 0; border-bottom:1px solid #f1f1f1;">
+                <span style="font-weight:600; color:#2c3e50;">Type de congé:</span>
+                <span style="color:#7f8c8d;">Congé Maternité</span>
+            </div>
+            <div style="display:flex; justify-content: space-between; padding:0.8rem 0; border-bottom:1px solid #f1f1f1;">
+                <span style="font-weight:600; color:#2c3e50;">Date de début:</span>
+                <span style="color:#7f8c8d;">01/06/2024</span>
+            </div>
+            <div style="display:flex; justify-content: space-between; padding:0.8rem 0; border-bottom:1px solid #f1f1f1;">
+                <span style="font-weight:600; color:#2c3e50;">Date de fin:</span>
+                <span style="color:#7f8c8d;">01/09/2024</span>
+            </div>
+            <div style="display:flex; justify-content: space-between; padding:0.8rem 0; border-bottom:1px solid #f1f1f1;">
+                <span style="font-weight:600; color:#2c3e50;">Durée:</span>
+                <span style="color:#7f8c8d;">90 jours</span>
+            </div>
+            <div style="display:flex; justify-content: space-between; padding:0.8rem 0; border-bottom:1px solid #f1f1f1;">
+                <span style="font-weight:600; color:#2c3e50;">Statut:</span>
+                <span style="color:#7f8c8d;">Approuvé</span>
+            </div>
+            <div style="display:flex; justify-content: space-between; padding:0.8rem 0; border-bottom:1px solid #f1f1f1;">
+                <span style="font-weight:600; color:#2c3e50;">Date de soumission:</span>
+                <span style="color:#7f8c8d;">15/05/2024</span>
+            </div>  
+            <div style="display:flex; justify-content: space-between; padding:0.8rem 0;">
+                <span style="font-weight:600; color:#2c3e50;">Commentaires:</span>
+                <span style="color:#7f8c8d;">Congé approuvé par le manager.</span>
+            </div>
+        </div>
+
+        <!-- BUTTONS -->
+        <div style="display:flex; justify-content: flex-end; gap:1rem; margin-top:2rem;">
+            <button onclick="editRequest()" style="background:#27ae60; color:white; border:none; padding:0.7rem 1.2rem; border-radius:6px; cursor:pointer; font-weight:600;">
+                <i class="fas fa-edit" style="margin-right:5px;"></i> Modifier
+            </button>
+            <button onclick="deleteRequest()" style="background:#e74c3c; color:white; border:none; padding:0.7rem 1.2rem; border-radius:6px; cursor:pointer; font-weight:600;">
+                <i class="fas fa-trash-alt" style="margin-right:5px;"></i> Supprimer
+            </button>
+        </div>
+    </div>
+</div>   
      <script>
         // Toggle Sidebar
         function toggleSidebar() {
@@ -207,6 +355,17 @@
             }
         }
 
+        // View details in modal
+        function viewDetails(ref) {
+            const modal = document.getElementById('detailsModal');
+            modal.style.display = 'flex';  // force l'affichage
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('detailsModal');
+            modal.style.display = 'none';
+        }
+
         // Form Submission
         document.getElementById('leaveRequestForm').addEventListener('submit', function(e) {
             e.preventDefault();
@@ -227,6 +386,20 @@
         document.getElementById('notification').addEventListener('click', function() {
             this.classList.remove('active');
         });
+
+        // Bouton Modifier
+        function editRequest() {
+            alert("Fonction de modification à implémenter");
+        }
+        
+        // Bouton Supprimer
+        function deleteRequest() {
+            const confirmDelete = confirm("Voulez-vous vraiment supprimer cette demande ?");
+            if (confirmDelete) {
+                alert("Demande supprimée avec succès !");
+                closeModal();
+            }
+        }
     </script>
 </body>
 </html>

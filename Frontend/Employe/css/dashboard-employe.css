@@ -21,6 +21,7 @@ body {
     background-color: var(--bg-light);
     color: var(--text-dark);
 }
+
 /* HEADER */
 .header {
     background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
@@ -282,62 +283,7 @@ tbody tr:hover {
     background: #f8d7da;
     color: #721c24;
 }
-/* MODAL */
-.modal {
-    display: none;
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background: rgba(0,0,0,0.5);
-    z-index: 1000;
-    align-items: center;
-    justify-content: center;
-}
-.modal.active {
-    display: flex;
-}
-.modal-content {
-    background: white;
-    border-radius: 8px;
-    padding: 2rem;
-    max-width: 600px;
-    width: 90%;
-    max-height: 90vh;
-    overflow-y: auto;
-    animation: slideDown 0.3s;
-}
-@keyframes slideDown {
-    from {
-        opacity: 0;
-        transform: translateY(-50px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
-.modal-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 1.5rem;
-}
-.modal-header h3 {
-    color: var(--primary-color);
-    font-size: 1.5rem;
-}
-.close-btn {
-    background: none;
-    border: none;
-    font-size: 1.5rem;
-    cursor: pointer;
-    color: #7f8c8d;
-}
-.close-btn:hover {
-    color: var(--danger-color);
-}
+
 /* FORM */
 .form-group {
     margin-bottom: 1.2rem;
@@ -552,3 +498,5 @@ tbody tr:hover {
         padding: 0.5rem;
     }
 }
+
+
