@@ -311,7 +311,7 @@
 
         <!-- BUTTONS -->
         <div style="display:flex; justify-content: flex-end; gap:1rem; margin-top:2rem;">
-            <button onclick="editRequest()" style="background:#27ae60; color:white; border:none; padding:0.7rem 1.2rem; border-radius:6px; cursor:pointer; font-weight:600;">
+            <button onclick="window.location.href='Modifier_demande.php'" style="background:#27ae60; color:white; border:none; padding:0.7rem 1.2rem; border-radius:6px; cursor:pointer; font-weight:600;">
                 <i class="fas fa-edit" style="margin-right:5px;"></i> Modifier
             </button>
             <button onclick="deleteRequest()" style="background:#e74c3c; color:white; border:none; padding:0.7rem 1.2rem; border-radius:6px; cursor:pointer; font-weight:600;">
