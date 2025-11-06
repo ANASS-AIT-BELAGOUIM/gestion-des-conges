@@ -53,7 +53,7 @@
         <!-- SIDEBAR -->
         <aside class="sidebar" id="sidebar">
             <nav>
-                <a href="dashboard-rh.html">
+                <a href="dashboard-rh.php">
                     <i class="fas fa-chart-line"></i>
                     Tableau de bord
                 </a>
