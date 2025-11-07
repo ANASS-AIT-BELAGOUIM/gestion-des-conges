@@ -14,7 +14,7 @@ if(isset($_POST['email']) and isset($_POST['password'])){
         if($findeOne['type_salaire']== 'employer'){
             header('location:../Frontend/Employe/dashboard-employe.php');
         }else{
-            header('location:../Frontend/RH/dashboard-rh.html');
+            header('location:../Frontend/RH/dashboard-rh.php');
         }
     }else{
         echo "erore";

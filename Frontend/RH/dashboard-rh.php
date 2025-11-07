@@ -1,3 +1,47 @@
+<?php
+session_start();
+use MongoDB\BSON\ObjectId;
+if(!$_SESSION['_id']){
+    header("location:../login.php");
+    exit;
+}
+require("../../backend/connection.php");
+$collection = $db->users;
+$id = new ObjectId($_SESSION['_id']);
+$findeOne = $collection->findOne(['_id'=>$id]);
+$cursor = $db->Demande->find(["user_id" => $id]);
+$finde = iterator_to_array($cursor);
+// verifie demande en attend
+$hasPending = false;
+foreach ($finde as $demande) {
+    if ($demande['status'] === 'en attente') {
+        $hasPending = true;
+        break;
+    }
+}
+$todayMonth = date("Y-m");  // YYYY-MM
+$todayDay = date("j");       // nhar dyal chhar, 1..31
+
+// Ghir ila nhar akhir dyal chhar
+$lastDay = date("t"); // "t" kat3tik nhar akhir dyal chhar courant
+
+if($todayDay == $lastDay) {
+    // Parcourir tous les employés
+    $allUsers = $collection->find();
+    foreach($allUsers as $user) {
+        if(!isset($user['date_debut']) || $user['date_debut'] !== $todayMonth) {
+            // Ajouter 1.5 jours
+            $newBalance = $user['solde'] + 1.5;
+
+            // Mettre à jour user
+            $collection->updateOne(
+                ['_id' => $user['_id']],
+                ['$set' => ['solde' => $newBalance, 'date_debut' => $todayMonth]]
+            );
+        }
+    }
+}
+?>
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -7,6 +51,76 @@
     <link rel="icon" href="../../image/ofppt-logo.png">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="css/dashboard-rh.css">
+    <style>
+:root {
+    --primary-color: #2c3e50;
+    --secondary-color: #3498db;
+    --success-color: #27ae60;
+    --danger-color: #e74c3c;
+    --warning-color: #f39c12;
+    --info-color: #9b59b6;
+    --bg-light: #ecf0f1;
+    --text-dark: #2c3e50;
+    --border-color: #bdc3c7;
+    --shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+/* MODAL */
+.modal {
+    display: none;
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: rgba(0,0,0,0.5);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+}
+.modal.active { display: flex; }
+.modal-content {
+    background: white;
+    border-radius: 8px;
+    padding: 2rem;
+    max-width: 600px;
+    width: 90%;
+    max-height: 90vh;
+    overflow-y: auto;
+    animation: slideDown 0.3s;
+}
+@keyframes slideDown {
+    from { opacity: 0; transform: translateY(-50px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 2px solid var(--border-color);
+}
+.modal-header h3 {
+    color: var(--primary-color);
+    font-size: 1.5rem;
+}
+.close-btn {
+    background: none;
+    border: none;
+    font-size: 1.5rem;
+    cursor: pointer;
+    color: #7f8c8d;
+}
+.close-btn:hover { color: var(--danger-color); }
+.detail-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 0.8rem 0;
+    border-bottom: 1px solid var(--bg-light);
+}
+.detail-row:last-child { border-bottom: none; }
+.detail-label { font-weight: 600; color: var(--text-dark); }
+.detail-value { color: #7f8c8d; text-align: right; }
+</style>
 </head>
 <body>
     <!-- HEADER -->
@@ -23,7 +137,7 @@
                 <div class="user-avatar">
                     <i class="fa-solid fa-user"></i>
                 </div>
-                    <span class="user-name" id="userName">Jean Dupont</span>
+                    <span class="user-name" id="userName"><?php echo $findeOne['nom']." ".$findeOne["prenom"] ?></span>
             </div>
         </div>
     </header>
@@ -45,19 +159,24 @@
                     <i class="fas fa-chart-line"></i>
                     Tableau de bord
                 </a>
-                <a href="Gestion-des-employés.html" data-section="employees">
+                <a href="Gestion-des-employés.php" data-section="employees">
                     <i class="fas fa-users"></i>
                     Gestion des employés
                 </a>
-                <a href="Validation-des-demandes.html" data-section="requests">
+                <a href="Validation-des-demandes.php" data-section="requests">
                     <i class="fas fa-clipboard-list"></i>
                     Validation de demande
                 </a>
-                <a href="Nouvelle_demande.php" data-section="config">
-                    <i class="fa-solid fa-plus"></i>
-                    Nouvelle demande
+                <?php if ($hasPending): ?>
+                <a href="#" style="color: gray; pointer-events: none;">
+                    <i class="fa-solid fa-ban"></i> Demande en attente
                 </a>
-                <a href="Configuration.html" data-section="config">
+            <?php else: ?>
+                <a href="Nouvelle_demande.php">
+                    <i class="fa-solid fa-plus"></i> Nouvelle demande
+                </a>
+            <?php endif; ?>
+                <a href="Configuration.php" data-section="config">
                     <i class="fas fa-cog"></i>
                     Configuration
                 </a>
@@ -87,7 +206,7 @@
                             <i class="fas fa-calendar-check"></i>
                         </div>
                         <div class="stat-info">
-                            <h3 id="totalEmployees">12</h3>
+                            <h3 id="totalEmployees"><?php echo $findeOne["solde"] ?></h3>
                             <p>Solde total (jours)</p>
                         </div>
                     </div>
@@ -96,11 +215,18 @@
 
                 <div class="card">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
-                        <h3 style="margin-bottom: 1rem; color: var(--primary-color);">Demandes récentes</h3>
-                        <button class="button-nouvelle" onclick="window.location.href='Nouvelle_demande.php'">
-                            <i class="fas fa-plus"></i> Nouvelle demande
-                        </button>
-                    </div>
+                    <h3 style="color: var(--primary-color);">Demandes récentes</h3>
+                    <?php if ($hasPending): ?>
+                    <button class="button-nouvelle" style="background: #ccc; cursor: not-allowed;" disabled>
+                        <i class="fas fa-ban"></i> Demande en attente
+                    </button>
+                <?php else: ?>
+                    <button class="button-nouvelle" onclick="window.location.href='Nouvelle_demande.php'">
+                        <i class="fas fa-plus"></i> Nouvelle demande
+                    </button>
+                <?php endif; ?>
+
+                </div>
                     
                     <div class="table-container">
                         <table id="dashboardTable">
@@ -122,6 +248,209 @@
             </section>
         </main>
     </div>
+    <!-- MODAL DÉTAILS -->
+<div class="modal" id="detailsModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3><i class="fas fa-info-circle" style="margin-right:8px;"></i>Détails de la demande</h3>
+            <button class="close-btn" onclick="closeModal()">&times;</button>
+        </div>
+        <div id="modalBody"></div>
+        
+    </div>
+</div>
+<script>
+// --- Sidebar toggle ---
+function toggleSidebar() {
+    document.getElementById('sidebar').classList.toggle('active');
+}
+
+// --- بيانات الطلبات من PHP ---
+var data = <?php echo json_encode($finde); ?>;
+const tbody = document.getElementById('dashboardTableBody');
+tbody.innerHTML = '';
+
+// --- عرض الطلبات في الجدول ---
+data.forEach(demande => {
+    tbody.innerHTML += `
+        <tr>
+            <td>${demande.type}</td>
+            <td>${demande.startDate} - ${demande.endDate}</td>
+            <td>${demande.validDays}</td>
+            <td>${demande.status}</td>
+            <td>
+                <button class="btn button-nouvelle btn-sm" onclick='viewDetails(${JSON.stringify(demande).replace(/'/g,"\\'")})'>
+                    <i class="fas fa-eye"></i> Détails
+                </button>
+            </td>
+        </tr>
+    `;
+});
+
+// --- Modal تفاصيل الطلب ---
+function viewDetails(demande) {
+    const modal = document.getElementById('detailsModal');
+    const body = document.getElementById('modalBody');
+
+    body.innerHTML = `
+        <div class="detail-row"><span class="detail-label">Type:</span><span class="detail-value">${demande.type}</span></div>
+        <div class="detail-row"><span class="detail-label">Date début:</span><span class="detail-value">${demande.startDate}</span></div>
+        <div class="detail-row"><span class="detail-label">Date fin:</span><span class="detail-value">${demande.endDate}</span></div>
+        <div class="detail-row"><span class="detail-label">Durée:</span><span class="detail-value">${demande.validDays}</span></div>
+        <div class="detail-row"><span class="detail-label">Statut:</span><span class="detail-value">${demande.status}</span></div>
+        <div style="display:flex; justify-content:flex-end; gap:1rem; margin-top:2rem;">
+            <button onclick='editRequest(${JSON.stringify(demande).replace(/'/g,"\\'")})' style="background:#27ae60; color:white; border:none; padding:0.7rem 1.2rem; border-radius:6px; cursor:pointer; font-weight:600;">
+                <i class="fas fa-edit" style="margin-right:5px;"></i> Modifier
+            </button>
+            <button onclick='deleteRequest("${demande._id.$oid}")' style="background:#e74c3c; color:white; border:none; padding:0.7rem 1.2rem; border-radius:6px; cursor:pointer; font-weight:600;">
+                <i class="fas fa-trash-alt" style="margin-right:5px;"></i> Supprimer
+            </button>
+        </div>
+    `;
+    modal.classList.add('active');
+}
+
+function closeModal() {
+    document.getElementById('detailsModal').classList.remove('active');
+}
+
+// --- حذف الطلب ---
+function deleteRequest(id) {
+    if (confirm("Voulez-vous vraiment supprimer cette demande ?")) {
+        fetch('../../backend/delete_request.php', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+            body: 'id=' + id
+        })
+        .then(res => res.text())
+        .then(data => {
+            alert(data);
+            location.reload();
+        })
+        .catch(err => console.error(err));
+    }
+    closeModal();
+}
+
+// --- تعديل الطلب ---
+function editRequest(demande) {
+    const modal = document.getElementById('detailsModal');
+    const body = document.getElementById('modalBody');
+    const status = demande.status;
+    let validDays = 0;
+
+    body.innerHTML = `
+        <h3 style="margin-bottom:1rem;">Modifier la demande</h3>
+        <form id="editForm">
+            <input type="hidden" name="id" value="${demande._id.$oid}">
+            
+            <div class="detail-row">
+                <label>Type :</label>
+                <select id="leaveType" name="type" style="width:60%;" ${status=="en attente" ? "required" : "disabled"}>
+                    <option value="">Sélectionnez un type de congé</option>
+                    <option value="annual" ${demande.type=="annual" ? "selected" : ""}>Congé Annuel</option>
+                    <option value="sick" ${demande.type=="sick" ? "selected" : ""}>Congé Maladie</option>
+                    <option value="maternity" ${demande.type=="maternity" ? "selected" : ""}>Congé Maternité</option>
+                    <option value="paternity" ${demande.type=="paternity" ? "selected" : ""}>Congé Paternité</option>
+                    <option value="training" ${demande.type=="training" ? "selected" : ""}>Congé Formation</option>
+                    <option value="unpaid" ${demande.type=="unpaid" ? "selected" : ""}>Congé Sans Solde</option>
+                </select>
+            </div>
+
+            <div class="detail-row">
+                <label>Date début :</label>
+                <input type="date" name="startDate" id="startDate" value="${demande.startDate}" ${status=="en attente" ? "required" : "readonly"} style="width:60%;">
+            </div>
+
+            <div class="detail-row">
+                <label>Date fin :</label>
+                <input type="date" name="endDate" id="endDate" value="${demande.endDate}" ${status=="en attente" ? "required" : "readonly"} style="width:60%;">
+            </div>
+
+            <div class="detail-row">
+                <label>Durée :</label>
+                <input type="text" name="validDays" id="validDaysInput" value="${demande.validDays}" readonly style="width:60%;">
+            </div>
+
+            <div class="detail-row">
+                <label>Statut :</label>
+                <input type="text" name="status" value="${demande.status}" readonly style="width:60%;">
+            </div>
+
+            <div style="display:flex; justify-content: flex-end; gap:1rem; margin-top:2rem;">
+                <button type="button" onclick="closeModal()" style="background:#7f8c8d; color:white; border:none; padding:0.7rem 1.2rem; border-radius:6px; cursor:pointer;">Annuler</button>
+                <button type="submit" style="background:#27ae60; color:white; border:none; padding:0.7rem 1.2rem; border-radius:6px; cursor:pointer;">Enregistrer</button>
+            </div>
+        </form>
+    `;
+
+    modal.classList.add('active');
+
+    // --- حساب المدة تلقائياً
+    const startInput = document.getElementById('startDate');
+    const endInput = document.getElementById('endDate');
+    const resultInput = document.getElementById('validDaysInput');
+
+    startInput.addEventListener('change', calculateDuration);
+    endInput.addEventListener('change', calculateDuration);
+
+    async function calculateDuration() {
+        const startDate = new Date(startInput.value);
+        const endDate = new Date(endInput.value);
+
+        if (!startDate || !endDate || endDate < startDate) {
+            resultInput.value = 'Dates invalides';
+            validDays = 0;
+            return;
+        }
+
+        const res = await fetch('../../backend/get_holidays.php');
+        const holidays = await res.json(); // ["2025-01-01", ...]
+
+        let days = 0;
+        for (let d = new Date(startDate); d <= endDate; d.setDate(d.getDate() + 1)) {
+            const dayOfWeek = d.getDay();
+            const iso = d.toISOString().substring(0, 10);
+            if (dayOfWeek !== 0 && dayOfWeek !== 6 && !holidays.includes(iso)) {
+                days++;
+            }
+        }
+
+        const solde = <?php echo $findeOne['solde']; ?>;
+
+        if(days > solde){
+            resultInput.value = 'Solde insuffisant !';
+            validDays = 0;
+        } else {
+            resultInput.value = days + ' jour' + (days > 1 ? 's' : '');
+            validDays = days;
+        }
+    }
+
+    // --- إرسال التعديلات
+    document.getElementById('editForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        if(validDays === 0 && status=="en attente"){
+            alert('Impossible de modifier : solde insuffisant !');
+            return;
+        }
+        const formData = new FormData(this);
+        formData.set('validDays', validDays);
+
+        fetch('../../backend/update_request.php', {
+            method: 'POST',
+            body: formData
+        })
+        .then(res => res.text())
+        .then(data => {
+            alert(data);
+            location.reload();
+        })
+        .catch(err => console.error(err));
+    });
+}
+
+</script>
 
 </body>
 </html>

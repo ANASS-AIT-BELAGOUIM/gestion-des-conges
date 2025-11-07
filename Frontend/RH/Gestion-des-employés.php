@@ -1,3 +1,24 @@
+<?php
+    require("../../backend/connection.php");
+    $users = $db->users;
+    $departements = $users->distinct("departement");
+    $count_users = $users->countDocuments();
+    $count = count($departements);
+    $cursor = $db->Demande->find();
+    $finde = iterator_to_array($users->find());
+
+$totalDays = 0;
+
+foreach ($cursor as $demande) {
+    if (isset($demande['validDays'])) {
+
+        preg_match('/\d+/', $demande['validDays'], $matches);
+        if (isset($matches[0])) {
+            $totalDays += (int)$matches[0];
+        }
+    }
+}
+?>
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -45,11 +66,11 @@
                     <i class="fas fa-chart-line"></i>
                     Tableau de bord
                 </a>
-                <a href="Gestion-des-employés.html" class="active">
+                <a href="Gestion-des-employés.php" class="active">
                     <i class="fas fa-users"></i>
                     Gestion des employés
                 </a>
-                <a href="Validation-des-demandes.html">
+                <a href="Validation-des-demandes.php">
                     <i class="fas fa-clipboard-list"></i>
                     Validation de demande
                 </a>
@@ -57,7 +78,7 @@
                     <i class="fa-solid fa-plus"></i>
                     Nouvelle demande
                 </a>
-                <a href="Configuration.html">
+                <a href="Configuration.php">
                     <i class="fas fa-cog"></i>
                     Configuration
                 </a>
@@ -87,25 +108,17 @@
                         <i class="fas fa-users"></i>
                     </div>
                     <div class="stat-info">
-                        <h3>12</h3>
+                        <h3><?php echo $count_users ?></h3>
                         <p>Total employés</p>
                     </div>
                 </div>
-                <div class="stat-card">
-                    <div class="stat-icon green">
-                        <i class="fas fa-user-check"></i>
-                    </div>
-                    <div class="stat-info">
-                        <h3>10</h3>
-                        <p>Employés actifs</p>
-                    </div>
-                </div>
+                
                 <div class="stat-card">
                     <div class="stat-icon orange">
                         <i class="fas fa-calendar-day"></i>
                     </div>
                     <div class="stat-info">
-                        <h3>280</h3>
+                        <h3><?php echo $totalDays ?></h3>
                         <p>Jours de congés totaux</p>
                     </div>
                 </div>
@@ -114,7 +127,7 @@
                         <i class="fas fa-user-tie"></i>
                     </div>
                     <div class="stat-info">
-                        <h3>5</h3>
+                        <h3><?php echo $count ?></h3>
                         <p>Départements</p>
                     </div>
                 </div>
@@ -155,275 +168,11 @@
                                 <th>Email <i class="fas fa-sort"></i></th>
                                 <th>Département <i class="fas fa-sort"></i></th>
                                 <th>Solde (jours) <i class="fas fa-sort"></i></th>
-                                <th>Statut</th>
                                 <th>Actions</th>
                             </tr>
                         </thead>
-                        <tbody>
-                            <tr>
-                                <td><strong>Alami</strong></td>
-                                <td>Fatima</td>
-                                <td>Développeur Full Stack</td>
-                                <td>fatima.alami@entreprise.com</td>
-                                <td>Informatique</td>
-                                <td><strong>22.5</strong></td>
-                                <td><span class="badge badge-active">Actif</span></td>
-                                <td>
-                                    <div class="action-buttons">
-                                        <button class="btn btn-sm btn-primary" title="Modifier">
-                                            <i class="fas fa-edit"></i>
-                                        </button>
-                                        <button class="btn btn-sm btn-warning" title="Ajuster solde">
-                                            <i class="fas fa-coins"></i>
-                                        </button>
-                                        <button class="btn btn-sm btn-danger" title="Supprimer">
-                                            <i class="fas fa-trash"></i>
-                                        </button>
-                                    </div>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td><strong>Benali</strong></td>
-                                <td>Youssef</td>
-                                <td>Chef de Projet</td>
-                                <td>youssef.benali@entreprise.com</td>
-                                <td>Informatique</td>
-                                <td><strong>18</strong></td>
-                                <td><span class="badge badge-active">Actif</span></td>
-                                <td>
-                                    <div class="action-buttons">
-                                        <button class="btn btn-sm btn-primary" title="Modifier">
-                                            <i class="fas fa-edit"></i>
-                                        </button>
-                                        <button class="btn btn-sm btn-warning" title="Ajuster solde">
-                                            <i class="fas fa-coins"></i>
-                                        </button>
-                                        <button class="btn btn-sm btn-danger" title="Supprimer">
-                                            <i class="fas fa-trash"></i>
-                                        </button>
-                                    </div>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td><strong>El Fassi</strong></td>
-                                <td>Amina</td>
-                                <td>Responsable RH</td>
-                                <td>amina.elfassi@entreprise.com</td>
-                                <td>Ressources Humaines</td>
-                                <td><strong>25</strong></td>
-                                <td><span class="badge badge-active">Actif</span></td>
-                                <td>
-                                    <div class="action-buttons">
-                                        <button class="btn btn-sm btn-primary" title="Modifier">
-                                            <i class="fas fa-edit"></i>
-                                        </button>
-                                        <button class="btn btn-sm btn-warning" title="Ajuster solde">
-                                            <i class="fas fa-coins"></i>
-                                        </button>
-                                        <button class="btn btn-sm btn-danger" title="Supprimer">
-                                            <i class="fas fa-trash"></i>
-                                        </button>
-                                    </div>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td><strong>Haddad</strong></td>
-                                <td>Salma</td>
-                                <td>Designer UX/UI</td>
-                                <td>salma.haddad@entreprise.com</td>
-                                <td>Marketing</td>
-                                <td><strong>20</strong></td>
-                                <td><span class="badge badge-active">Actif</span></td>
-                                <td>
-                                    <div class="action-buttons">
-                                        <button class="btn btn-sm btn-primary" title="Modifier">
-                                            <i class="fas fa-edit"></i>
-                                        </button>
-                                        <button class="btn btn-sm btn-warning" title="Ajuster solde">
-                                            <i class="fas fa-coins"></i>
-                                        </button>
-                                        <button class="btn btn-sm btn-danger" title="Supprimer">
-                                            <i class="fas fa-trash"></i>
-                                        </button>
-                                    </div>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td><strong>Idrissi</strong></td>
-                                <td>Karim</td>
-                                <td>Comptable</td>
-                                <td>karim.idrissi@entreprise.com</td>
-                                <td>Finance</td>
-                                <td><strong>24</strong></td>
-                                <td><span class="badge badge-active">Actif</span></td>
-                                <td>
-                                    <div class="action-buttons">
-                                        <button class="btn btn-sm btn-primary" title="Modifier">
-                                            <i class="fas fa-edit"></i>
-                                        </button>
-                                        <button class="btn btn-sm btn-warning" title="Ajuster solde">
-                                            <i class="fas fa-coins"></i>
-                                        </button>
-                                        <button class="btn btn-sm btn-danger" title="Supprimer">
-                                            <i class="fas fa-trash"></i>
-                                        </button>
-                                    </div>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td><strong>Jaber</strong></td>
-                                <td>Nadia</td>
-                                <td>Responsable Marketing</td>
-                                <td>nadia.jaber@entreprise.com</td>
-                                <td>Marketing</td>
-                                <td><strong>15.5</strong></td>
-                                <td><span class="badge badge-active">Actif</span></td>
-                                <td>
-                                    <div class="action-buttons">
-                                        <button class="btn btn-sm btn-primary" title="Modifier">
-                                            <i class="fas fa-edit"></i>
-                                        </button>
-                                        <button class="btn btn-sm btn-warning" title="Ajuster solde">
-                                            <i class="fas fa-coins"></i>
-                                        </button>
-                                        <button class="btn btn-sm btn-danger" title="Supprimer">
-                                            <i class="fas fa-trash"></i>
-                                        </button>
-                                    </div>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td><strong>Khalil</strong></td>
-                                <td>Omar</td>
-                                <td>Commercial Senior</td>
-                                <td>omar.khalil@entreprise.com</td>
-                                <td>Commercial</td>
-                                <td><strong>19</strong></td>
-                                <td><span class="badge badge-active">Actif</span></td>
-                                <td>
-                                    <div class="action-buttons">
-                                        <button class="btn btn-sm btn-primary" title="Modifier">
-                                            <i class="fas fa-edit"></i>
-                                        </button>
-                                        <button class="btn btn-sm btn-warning" title="Ajuster solde">
-                                            <i class="fas fa-coins"></i>
-                                        </button>
-                                        <button class="btn btn-sm btn-danger" title="Supprimer">
-                                            <i class="fas fa-trash"></i>
-                                        </button>
-                                    </div>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td><strong>Lahlou</strong></td>
-                                <td>Zineb</td>
-                                <td>Analyste Financier</td>
-                                <td>zineb.lahlou@entreprise.com</td>
-                                <td>Finance</td>
-                                <td><strong>23</strong></td>
-                                <td><span class="badge badge-active">Actif</span></td>
-                                <td>
-                                    <div class="action-buttons">
-                                        <button class="btn btn-sm btn-primary" title="Modifier">
-                                            <i class="fas fa-edit"></i>
-                                        </button>
-                                        <button class="btn btn-sm btn-warning" title="Ajuster solde">
-                                            <i class="fas fa-coins"></i>
-                                        </button>
-                                        <button class="btn btn-sm btn-danger" title="Supprimer">
-                                            <i class="fas fa-trash"></i>
-                                        </button>
-                                    </div>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td><strong>Mouline</strong></td>
-                                <td>Hassan</td>
-                                <td>Développeur Backend</td>
-                                <td>hassan.mouline@entreprise.com</td>
-                                <td>Informatique</td>
-                                <td><strong>21</strong></td>
-                                <td><span class="badge badge-inactive">Inactif</span></td>
-                                <td>
-                                    <div class="action-buttons">
-                                        <button class="btn btn-sm btn-primary" title="Modifier">
-                                            <i class="fas fa-edit"></i>
-                                        </button>
-                                        <button class="btn btn-sm btn-warning" title="Ajuster solde">
-                                            <i class="fas fa-coins"></i>
-                                        </button>
-                                        <button class="btn btn-sm btn-danger" title="Supprimer">
-                                            <i class="fas fa-trash"></i>
-                                        </button>
-                                    </div>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td><strong>Naciri</strong></td>
-                                <td>Leila</td>
-                                <td>Assistante RH</td>
-                                <td>leila.naciri@entreprise.com</td>
-                                <td>Ressources Humaines</td>
-                                <td><strong>25</strong></td>
-                                <td><span class="badge badge-active">Actif</span></td>
-                                <td>
-                                    <div class="action-buttons">
-                                        <button class="btn btn-sm btn-primary" title="Modifier">
-                                            <i class="fas fa-edit"></i>
-                                        </button>
-                                        <button class="btn btn-sm btn-warning" title="Ajuster solde">
-                                            <i class="fas fa-coins"></i>
-                                        </button>
-                                        <button class="btn btn-sm btn-danger" title="Supprimer">
-                                            <i class="fas fa-trash"></i>
-                                        </button>
-                                    </div>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td><strong>Ouazzani</strong></td>
-                                <td>Mehdi</td>
-                                <td>Chef de Département</td>
-                                <td>mehdi.ouazzani@entreprise.com</td>
-                                <td>Commercial</td>
-                                <td><strong>17.5</strong></td>
-                                <td><span class="badge badge-active">Actif</span></td>
-                                <td>
-                                    <div class="action-buttons">
-                                        <button class="btn btn-sm btn-primary" title="Modifier">
-                                            <i class="fas fa-edit"></i>
-                                        </button>
-                                        <button class="btn btn-sm btn-warning" title="Ajuster solde">
-                                            <i class="fas fa-coins"></i>
-                                        </button>
-                                        <button class="btn btn-sm btn-danger" title="Supprimer">
-                                            <i class="fas fa-trash"></i>
-                                        </button>
-                                    </div>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td><strong>Qadiri</strong></td>
-                                <td>Samira</td>
-                                <td>Data Analyst</td>
-                                <td>samira.qadiri@entreprise.com</td>
-                                <td>Informatique</td>
-                                <td><strong>20</strong></td>
-                                <td><span class="badge badge-inactive">Inactif</span></td>
-                                <td>
-                                    <div class="action-buttons">
-                                        <button class="btn btn-sm btn-primary" title="Modifier">
-                                            <i class="fas fa-edit"></i>
-                                        </button>
-                                        <button class="btn btn-sm btn-warning" title="Ajuster solde">
-                                            <i class="fas fa-coins"></i>
-                                        </button>
-                                        <button class="btn btn-sm btn-danger" title="Supprimer">
-                                            <i class="fas fa-trash"></i>
-                                        </button>
-                                    </div>
-                                </td>
-                            </tr>
+                        <tbody id="recentRequestsBody">
+                            
                         </tbody>
                     </table>
                 </div>
@@ -654,6 +403,37 @@
     </div>
 
     <script>
+        var data = <?php echo json_encode($finde); ?>;
+const tbody = document.getElementById('recentRequestsBody');
+tbody.innerHTML = '';
+
+// --- عرض الطلبات في الجدول ---
+data.forEach(demande => {
+    tbody.innerHTML += `
+        <tr>
+            <td>${demande.nom}</td>
+            <td>${demande.prenom}</td>
+            <td>${demande.post}</td>
+            <td>${demande.email}</td>
+            <td>${demande.departement}</td>
+            <td>${demande.solde}</td>
+
+            <td>
+                                    <div class="action-buttons">
+                                        <button class="btn btn-sm btn-primary" title="Modifier">
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                        <button class="btn btn-sm btn-warning" title="Ajuster solde">
+                                            <i class="fas fa-coins"></i>
+                                        </button>
+                                        <button class="btn btn-sm btn-danger" title="Supprimer">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </div>
+                                </td>
+        </tr>
+    `;
+});
         // Fonction pour afficher/masquer la sidebar sur mobile
         function toggleSidebar() {
             const sidebar = document.getElementById('sidebar');

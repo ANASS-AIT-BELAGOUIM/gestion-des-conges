@@ -17,6 +17,13 @@ $user = $collectionUsers->findOne(['_id'=>$id]);
 // Récupérer toutes les demandes de l'utilisateur
 $cursor = $db->Demande->find(["user_id" => $id]);
 $demandes = iterator_to_array($cursor);
+$hasPending = false;
+foreach ($demandes as $demande) {
+    if ($demande['status'] === 'en attente') {
+        $hasPending = true;
+        break;
+    }
+}
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -62,7 +69,15 @@ $demandes = iterator_to_array($cursor);
     <aside class="sidebar" id="sidebar">
         <nav>
             <a href="dashboard-employe.php"><i class="fas fa-chart-line"></i> Tableau de bord</a>
-            <a href="Nouvelle_demande.php"><i class="fa-solid fa-plus"></i> Nouvelle demande</a>
+            <?php if ($hasPending): ?>
+                <a href="#" style="color: gray; pointer-events: none;">
+                    <i class="fa-solid fa-ban"></i> Demande en attente
+                </a>
+            <?php else: ?>
+                <a href="Nouvelle_demande.php">
+                    <i class="fa-solid fa-plus"></i> Nouvelle demande
+                </a>
+            <?php endif; ?>
             <a href="Historique.php" class="active"><i class="fas fa-history"></i> Historique</a>
         </nav>
         <div class="logout-section">
@@ -118,8 +133,15 @@ $demandes = iterator_to_array($cursor);
         <div class="card">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.5rem;">
                 <h3><i class="fas fa-list"></i> Liste complète</h3>
-                <button class="button-nouvelle" onclick="window.location.href='Nouvelle_demande.php'"><i class="fas fa-plus"></i> Nouvelle demande</button>
-            </div>
+                <?php if ($hasPending): ?>
+                    <button class="button-nouvelle" style="background: #ccc; cursor: not-allowed;" disabled>
+                        <i class="fas fa-ban"></i> Demande en attente
+                    </button>
+                <?php else: ?>
+                    <button class="button-nouvelle" onclick="window.location.href='Nouvelle_demande.php'">
+                        <i class="fas fa-plus"></i> Nouvelle demande
+                    </button>
+                <?php endif; ?>            </div>
             <div class="table-container">
                 <table id="historyTable">
                     <thead>

@@ -45,11 +45,11 @@
                     <i class="fas fa-chart-line"></i>
                     Tableau de bord
                 </a>
-                <a href="Gestion-des-employés.html">
+                <a href="Gestion-des-employés.php">
                     <i class="fas fa-users"></i>
                     Gestion des employés
                 </a>
-                <a href="Validation-des-demandes.html" class="active">
+                <a href="Validation-des-demandes.php" class="active">
                     <i class="fas fa-clipboard-list"></i>
                     Validation de demande
                 </a>
@@ -57,7 +57,7 @@
                     <i class="fa-solid fa-plus"></i>
                     Nouvelle demande
                 </a>
-                <a href="Configuration.html">
+                <a href="Configuration.php">
                     <i class="fas fa-cog"></i>
                     Configuration
                 </a>

@@ -11,6 +11,36 @@ $id = new ObjectId($_SESSION['_id']);
 $findeOne = $collection->findOne(['_id'=>$id]);
 $cursor = $db->Demande->find(["user_id" => $id]);
 $finde = iterator_to_array($cursor);
+// verifie demande en attend
+$hasPending = false;
+foreach ($finde as $demande) {
+    if ($demande['status'] === 'en attente') {
+        $hasPending = true;
+        break;
+    }
+}
+$todayMonth = date("Y-m");  // YYYY-MM
+$todayDay = date("j");       // nhar dyal chhar, 1..31
+
+// Ghir ila nhar akhir dyal chhar
+$lastDay = date("t"); // "t" kat3tik nhar akhir dyal chhar courant
+
+if($todayDay == $lastDay) {
+    // Parcourir tous les employés
+    $cursor = $users->find();
+    foreach($cursor as $user) {
+        if(!isset($user['lastIncrementMonth']) || $user['lastIncrementMonth'] !== $todayMonth) {
+            // Ajouter 1.5 jours
+            $newBalance = $user['solde'] + 1.5;
+
+            // Mettre à jour user
+            $users->updateOne(
+                ['_id' => $user['_id']],
+                ['$set' => ['solde' => $newBalance, 'lastIncrementMonth' => $todayMonth]]
+            );
+        }
+    }
+}
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -106,11 +136,26 @@ $finde = iterator_to_array($cursor);
 
 <div class="container">
     <aside class="sidebar" id="sidebar">
-        <nav>
-            <a href="dashboard-employe.php" class="active"><i class="fas fa-chart-line"></i> Tableau de bord</a>
-            <a href="Nouvelle_demande.php"><i class="fa-solid fa-plus"></i> Nouvelle demande</a>
-            <a href="Historique.php"><i class="fas fa-history"></i> Historique</a>
+       <nav>
+            <a href="dashboard-employe.php" class="active">
+                <i class="fas fa-chart-line"></i> Tableau de bord
+            </a>
+
+            <?php if ($hasPending): ?>
+                <a href="#" style="color: gray; pointer-events: none;">
+                    <i class="fa-solid fa-ban"></i> Demande en attente
+                </a>
+            <?php else: ?>
+                <a href="Nouvelle_demande.php">
+                    <i class="fa-solid fa-plus"></i> Nouvelle demande
+                </a>
+            <?php endif; ?>
+
+            <a href="Historique.php">
+                <i class="fas fa-history"></i> Historique
+            </a>
         </nav>
+
         <div class="logout-section">
             <nav><a href="#" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Déconnexion</a></nav>
         </div>
@@ -136,9 +181,16 @@ $finde = iterator_to_array($cursor);
             <div class="card">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
                     <h3 style="color: var(--primary-color);">Demandes récentes</h3>
+                    <?php if ($hasPending): ?>
+                    <button class="button-nouvelle" style="background: #ccc; cursor: not-allowed;" disabled>
+                        <i class="fas fa-ban"></i> Demande en attente
+                    </button>
+                <?php else: ?>
                     <button class="button-nouvelle" onclick="window.location.href='Nouvelle_demande.php'">
                         <i class="fas fa-plus"></i> Nouvelle demande
                     </button>
+                <?php endif; ?>
+
                 </div>
                 <div class="table-container">
                     <table>

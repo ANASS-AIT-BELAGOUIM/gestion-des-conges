@@ -39,6 +39,10 @@ $document = [
 $collectionDemande->insertOne($document);
 
 // Redirection
-header('Location: ../Frontend/Employe/dashboard-employe.php');
+if($findOne['type_salaire']=="employer"){
+    header('Location: ../Frontend/Employe/dashboard-employe.php');
+    exit;
+}
+header('Location: ../Frontend/RH/dashboard-rh.php');
 exit;
 ?>
