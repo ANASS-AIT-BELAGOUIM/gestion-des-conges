@@ -1,5 +1,10 @@
 <?php
     require("../../backend/connection.php");
+    session_start();
+    if(empty($_SESSION['_id'])) {
+    header("Location: ../login.php");
+    exit;
+}
     $users = $db->users;
     $departements = $users->distinct("departement");
     $count_users = $users->countDocuments();
@@ -11,6 +16,16 @@ $finde = array_map(function($employe) {
     return $employe;
 }, $finde);
 
+$cursor_rh = $db->Demande->find(["user_id" => $_SESSION['_id']]);
+$finde_rh = iterator_to_array($cursor_rh);
+// verifie demande en attend
+$hasPending = false;
+foreach ($finde_rh as $demande) {
+    if ($demande['status'] === 'en attente') {
+        $hasPending = true;
+        break;
+    }
+}
 $totalDays = 0;
 
 foreach ($cursor as $demande) {
@@ -88,10 +103,15 @@ $recentUsers = iterator_to_array($recentUsers);
                     <i class="fas fa-clipboard-list"></i>
                     Validation de demande
                 </a>
-                <a href="Nouvelle_demande.php" data-section="config">
-                    <i class="fa-solid fa-plus"></i>
-                    Nouvelle demande
+               <?php if ($hasPending): ?>
+                <a href="#" style="color: gray; pointer-events: none;">
+                    <i class="fa-solid fa-ban"></i> Demande en attente
                 </a>
+            <?php else: ?>
+                <a href="Nouvelle_demande.php">
+                    <i class="fa-solid fa-plus"></i> Nouvelle demande
+                </a>
+            <?php endif; ?>
                 <a href="Configuration.php">
                     <i class="fas fa-cog"></i>
                     Configuration

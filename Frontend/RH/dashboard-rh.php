@@ -1,8 +1,8 @@
 <?php
 session_start();
 use MongoDB\BSON\ObjectId;
-if(!$_SESSION['_id']){
-    header("location:../login.php");
+if(empty($_SESSION['_id'])) {
+    header("Location: ../login.php");
     exit;
 }
 require("../../backend/connection.php");
