@@ -5,7 +5,11 @@
     $count_users = $users->countDocuments();
     $count = count($departements);
     $cursor = $db->Demande->find();
-    $finde = iterator_to_array($users->find());
+   $finde = iterator_to_array($users->find());
+$finde = array_map(function($employe) {
+    $employe['_id'] = (string)$employe['_id'];
+    return $employe;
+}, $finde);
 
 $totalDays = 0;
 
@@ -18,7 +22,17 @@ foreach ($cursor as $demande) {
         }
     }
 }
+// نجبد المستخدمين الجدد (آخر 3)
+$usersCollection = $db->users;
+$recentUsers = $usersCollection->find([], [
+    'sort' => ['_id' => -1],  // ترتيب تنازلي (الأحدث أولاً)
+    'limit' => 3
+]);
+
+// نحول الكيرسور لآري باش نسهل العرض
+$recentUsers = iterator_to_array($recentUsers);
 ?>
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -140,14 +154,7 @@ foreach ($cursor as $demande) {
                     <input type="text" id="searchEmployee" placeholder="Rechercher un employé par nom, email ou poste...">
                 </div>
                 <div class="filter-group">
-                    <select class="btn btn-secondary">
-                        <option value="">Tous les départements</option>
-                        <option value="informatique">Informatique</option>
-                        <option value="rh">Ressources Humaines</option>
-                        <option value="finance">Finance</option>
-                        <option value="marketing">Marketing</option>
-                        <option value="commercial">Commercial</option>
-                    </select>
+                    
                     <button class="button-nouvelle" onclick="openAddEmployeeModal()">
                         <i class="fas fa-plus"></i>
                         Ajouter un employé
@@ -180,32 +187,30 @@ foreach ($cursor as $demande) {
 
             <!-- EMPLOYÉS RÉCENTS -->
             <div class="card">
-                <h3 style="margin-bottom: 1rem; color: var(--primary-color);">Employés récemment ajoutés</h3>
-                <div class="employee-card">
-                    <div class="employee-avatar">FA</div>
-                    <div class="employee-info">
-                        <h4>Fatima Alami</h4>
-                        <p><i class="fas fa-briefcase"></i> Développeur Full Stack - Informatique</p>
-                    </div>
-                    <span class="badge badge-active">Nouveau</span>
-                </div>
-                <div class="employee-card">
-                    <div class="employee-avatar">YB</div>
-                    <div class="employee-info">
-                        <h4>Youssef Benali</h4>
-                        <p><i class="fas fa-briefcase"></i> Chef de Projet - Informatique</p>
-                    </div>
-                    <span class="badge badge-active">Nouveau</span>
-                </div>
-                <div class="employee-card">
-                    <div class="employee-avatar">SH</div>
-                    <div class="employee-info">
-                        <h4>Salma Haddad</h4>
-                        <p><i class="fas fa-briefcase"></i> Designer UX/UI - Marketing</p>
-                    </div>
-                    <span class="badge badge-active">Nouveau</span>
-                </div>
+    <h3 style="margin-bottom: 1rem; color: var(--primary-color);">
+        Employés récemment ajoutés
+    </h3>
+
+    <?php foreach ($recentUsers as $user): ?>
+        <div class="employee-card">
+            <div class="employee-avatar">
+                <?php 
+                    // أول حرفين من الاسم واللقب
+                    echo strtoupper(substr($user['prenom'], 0, 1) . substr($user['nom'], 0, 1)); 
+                ?>
             </div>
+            <div class="employee-info">
+                <h4><?= htmlspecialchars($user['prenom'] . ' ' . $user['nom']) ?></h4>
+                <p><i class="fas fa-briefcase"></i> 
+                    <?= htmlspecialchars($user['poste'] ?? 'Non spécifié') ?> - 
+                    <?= htmlspecialchars($user['departement'] ?? 'N/A') ?>
+                </p>
+            </div>
+            <span class="badge badge-active">Nouveau</span>
+        </div>
+    <?php endforeach; ?>
+</div>
+
         </main>
     </div>
 
@@ -222,25 +227,29 @@ foreach ($cursor as $demande) {
                 <div class="form-row">
                     <div class="form-group">
                         <label for="employeeLastName">Nom *</label>
-                        <input type="text" id="employeeLastName" required placeholder="Ex: Alami">
+                        <input type="text" id="employeeLastName" name="nom" required placeholder="Ex: Alami">
                     </div>
                     <div class="form-group">
                         <label for="employeeFirstName">Prénom *</label>
-                        <input type="text" id="employeeFirstName" required placeholder="Ex: Fatima">
+                        <input type="text" id="employeeFirstName" name="prenom" required placeholder="Ex: Fatima">
                     </div>
                 </div>
                 <div class="form-group">
                     <label for="employeeEmail">Email professionnel *</label>
-                    <input type="email" id="employeeEmail" required placeholder="prenom.nom@entreprise.com">
+                    <input type="email" id="employeeEmail" name="email" required placeholder="prenom.nom@entreprise.com">
+                </div>
+                <div class="form-group">
+                    <label for="employeeEmail">Password *</label>
+                    <input type="password" id="employepassword" name="password" required placeholder="Ex: pass123">
                 </div>
                 <div class="form-row">
                     <div class="form-group">
                         <label for="employeePosition">Poste *</label>
-                        <input type="text" id="employeePosition" required placeholder="Ex: Développeur Full Stack">
+                        <input type="text" id="employeePosition" name="poste" required placeholder="Ex: Développeur Full Stack">
                     </div>
                     <div class="form-group">
                         <label for="employeeDepartment">Département *</label>
-                        <select id="employeeDepartment" required>
+                        <select id="employeeDepartment" name="departement" required>
                             <option value="">Sélectionner un département</option>
                             <option value="informatique">Informatique</option>
                             <option value="rh">Ressources Humaines</option>
@@ -253,19 +262,12 @@ foreach ($cursor as $demande) {
                 <div class="form-row">
                     <div class="form-group">
                         <label for="employeeBalance">Solde de congés (jours) *</label>
-                        <input type="number" id="employeeBalance" required min="0" step="0.5" value="25" placeholder="25">
-                    </div>
-                    <div class="form-group">
-                        <label for="employeeStatus">Statut *</label>
-                        <select id="employeeStatus" required>
-                            <option value="actif">Actif</option>
-                            <option value="inactif">Inactif</option>
-                        </select>
+                        <input type="number" id="employeeBalance" name="solde" required min="0" step="0.5" value="0" placeholder="25">
                     </div>
                 </div>
                 <div class="form-group">
                     <label for="employeeHireDate">Date d'embauche *</label>
-                    <input type="date" id="employeeHireDate" required>
+                    <input type="date" id="employeeHireDate" name="hireDate" required>
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" onclick="closeAddEmployeeModal()">
@@ -291,6 +293,7 @@ foreach ($cursor as $demande) {
                 </button>
             </div>
             <form id="editEmployeeForm">
+                <input type="hidden" name="_id">
                 <div class="form-row">
                     <div class="form-group">
                         <label for="editEmployeeLastName">Nom *</label>
@@ -315,7 +318,7 @@ foreach ($cursor as $demande) {
                         <select id="editEmployeeDepartment" required>
                             <option value="">Sélectionner un département</option>
                             <option value="informatique">Informatique</option>
-                            <option value="rh">Ressources Humaines</option>
+                            <option value="Ressources Humaines">Ressources Humaines</option>
                             <option value="finance">Finance</option>
                             <option value="marketing">Marketing</option>
                             <option value="commercial">Commercial</option>
@@ -326,13 +329,6 @@ foreach ($cursor as $demande) {
                     <div class="form-group">
                         <label for="editEmployeeBalance">Solde de congés (jours) *</label>
                         <input type="number" id="editEmployeeBalance" required min="0" step="0.5">
-                    </div>
-                    <div class="form-group">
-                        <label for="editEmployeeStatus">Statut *</label>
-                        <select id="editEmployeeStatus" required>
-                            <option value="actif">Actif</option>
-                            <option value="inactif">Inactif</option>
-                        </select>
                     </div>
                 </div>
                 <div class="modal-footer">
@@ -403,190 +399,182 @@ foreach ($cursor as $demande) {
     </div>
 
     <script>
-        var data = <?php echo json_encode($finde); ?>;
-const tbody = document.getElementById('recentRequestsBody');
-tbody.innerHTML = '';
-
-// --- عرض الطلبات في الجدول ---
-data.forEach(demande => {
-    tbody.innerHTML += `
-        <tr>
-            <td>${demande.nom}</td>
-            <td>${demande.prenom}</td>
-            <td>${demande.post}</td>
-            <td>${demande.email}</td>
-            <td>${demande.departement}</td>
-            <td>${demande.solde}</td>
-
-            <td>
-                                    <div class="action-buttons">
-                                        <button class="btn btn-sm btn-primary" title="Modifier">
-                                            <i class="fas fa-edit"></i>
-                                        </button>
-                                        <button class="btn btn-sm btn-warning" title="Ajuster solde">
-                                            <i class="fas fa-coins"></i>
-                                        </button>
-                                        <button class="btn btn-sm btn-danger" title="Supprimer">
-                                            <i class="fas fa-trash"></i>
-                                        </button>
-                                    </div>
-                                </td>
-        </tr>
-    `;
-});
-        // Fonction pour afficher/masquer la sidebar sur mobile
-        function toggleSidebar() {
-            const sidebar = document.getElementById('sidebar');
-            sidebar.classList.toggle('active');
-        }
-
-        // Fonction pour ouvrir le modal d'ajout d'employé
         function openAddEmployeeModal() {
-            document.getElementById('addEmployeeModal').classList.add('active');
-        }
+    document.getElementById("addEmployeeModal").style.display = "flex";
+}
+function closeAddEmployeeModal() {
+    document.getElementById("addEmployeeModal").style.display = "none";
+}
 
-        // Fonction pour fermer le modal d'ajout d'employé
-        function closeAddEmployeeModal() {
-            document.getElementById('addEmployeeModal').classList.remove('active');
-            document.getElementById('addEmployeeForm').reset();
-        }
+// فتح وإغلاق مودال التعديل
+function openEditEmployeeModal() {
+    document.getElementById("editEmployeeModal").style.display = "flex";
+}
+function closeEditEmployeeModal() {
+    document.getElementById("editEmployeeModal").style.display = "none";
+}
 
-        // Fonction pour ouvrir le modal de modification d'employé
-        function openEditEmployeeModal() {
-            document.getElementById('editEmployeeModal').classList.add('active');
-        }
+// فتح وإغلاق مودال تعديل الرصيد
+function openAdjustBalanceModal() {
+    document.getElementById("adjustBalanceModal").style.display = "flex";
+}
+function closeAdjustBalanceModal() {
+    document.getElementById("adjustBalanceModal").style.display = "none";
+}
 
-        // Fonction pour fermer le modal de modification d'employé
-        function closeEditEmployeeModal() {
-            document.getElementById('editEmployeeModal').classList.remove('active');
-        }
+// إغلاق المودال عند الضغط على زر الإغلاق أو خارج المودال
+window.addEventListener("click", function(e) {
+    ["addEmployeeModal","editEmployeeModal","adjustBalanceModal"].forEach(id => {
+        const modal = document.getElementById(id);
+        if(e.target === modal) modal.style.display = "none";
+    });
+});
+async function chargerEmployes() {
+    const tbody = document.getElementById("recentRequestsBody");
+    tbody.innerHTML = "";
 
-        // Fonction pour ouvrir le modal d'ajustement de solde
-        function openAdjustBalanceModal() {
-            document.getElementById('adjustBalanceModal').classList.add('active');
-        }
+    try {
+        var data = <?php echo json_encode(array_values($finde)); ?>;
+        data.forEach(employe => {
+            tbody.innerHTML += `
+            <tr data-id="${employe._id}">
+                <td>${employe.nom}</td>
+                <td>${employe.prenom}</td>
+                <td>${employe.poste}</td>
+                <td>${employe.email}</td>
+                <td>${employe.departement}</td>
+                <td>${employe.solde}</td>
+                <td>
+                    <div class="action-buttons">
+                        <button class="btn btn-sm btn-primary" title="Modifier"><i class="fas fa-edit"></i></button>
+                        <button class="btn btn-sm btn-danger" title="Supprimer"><i class="fas fa-trash"></i></button>
+                    </div>
+                </td>
+            </tr>
+            `;
+        });
 
-        // Fonction pour fermer le modal d'ajustement de solde
-        function closeAdjustBalanceModal() {
-            document.getElementById('adjustBalanceModal').classList.remove('active');
-            document.getElementById('adjustBalanceForm').reset();
-        }
+    } catch (error) {
+        console.error("Erreur de chargement:", error);
+    }
+}
+document.getElementById('addEmployeeForm').addEventListener('submit', async function(e){
+    e.preventDefault();
 
-        // Fonction pour afficher une notification
-        function showNotification(type, title, message) {
-            const notification = document.getElementById('notification');
-            const notificationTitle = document.getElementById('notificationTitle');
-            const notificationMessage = document.getElementById('notificationMessage');
-            
-            notification.className = 'notification ' + type;
-            notificationTitle.textContent = title;
-            notificationMessage.textContent = message;
-            notification.classList.add('active');
-            
-            setTimeout(() => {
-                notification.classList.remove('active');
-            }, 4000);
-        }
+    const form = this;
+    const formData = new FormData(form);
 
-        // Gestion du formulaire d'ajout d'employé
-        document.getElementById('addEmployeeForm').addEventListener('submit', function(e) {
-            e.preventDefault();
-            
-            const lastName = document.getElementById('employeeLastName').value;
-            const firstName = document.getElementById('employeeFirstName').value;
-            
+    try {
+        const response = await fetch("../../backend/add_user.php", {
+            method: "POST",
+            body: formData
+        });
+
+        const result = await response.json();  // PHP ghadi yreturn JSON
+
+        if(result.success){
+            alert(" Employé ajouté avec succès !");
+            form.reset();
             closeAddEmployeeModal();
-            showNotification('success', 'Succès', `L'employé ${firstName} ${lastName} a été ajouté avec succès.`);
-        });
+            chargerEmployes();  // reload tableau
+            window.location.href = "Gestion-des-employés.php";
 
-        // Gestion du formulaire de modification d'employé
-        document.getElementById('editEmployeeForm').addEventListener('submit', function(e) {
-            e.preventDefault();
-            
-            closeEditEmployeeModal();
-            showNotification('success', 'Succès', 'Les informations de l\'employé ont été mises à jour avec succès.');
-        });
-
-        // Gestion du formulaire d'ajustement de solde
-        document.getElementById('adjustBalanceForm').addEventListener('submit', function(e) {
-            e.preventDefault();
-            
-            closeAdjustBalanceModal();
-            showNotification('success', 'Succès', 'Le solde de congés a été ajusté avec succès.');
-        });
-
-        // Calcul automatique du nouveau solde lors de l'ajustement
-        document.getElementById('adjustmentType').addEventListener('change', calculateNewBalance);
-        document.getElementById('adjustmentValue').addEventListener('input', calculateNewBalance);
-
-        function calculateNewBalance() {
-            const currentBalance = parseFloat(document.getElementById('currentBalance').value) || 0;
-            const adjustmentType = document.getElementById('adjustmentType').value;
-            const adjustmentValue = parseFloat(document.getElementById('adjustmentValue').value) || 0;
-            let newBalance = currentBalance;
-
-            if (adjustmentType === 'add') {
-                newBalance = currentBalance + adjustmentValue;
-            } else if (adjustmentType === 'subtract') {
-                newBalance = currentBalance - adjustmentValue;
-            } else if (adjustmentType === 'set') {
-                newBalance = adjustmentValue;
-            }
-
-            document.getElementById('newBalance').value = newBalance.toFixed(1) + ' jours';
+        } else {
+            alert(" Erreur: " + result.message);
         }
+    } catch(err){
+        console.error("Erreur lors de l'ajout:", err);
+    }
+});
 
-        // Fonction de recherche d'employés
-        document.getElementById('searchEmployee').addEventListener('input', function(e) {
-            const searchTerm = e.target.value.toLowerCase();
-            const rows = document.querySelectorAll('tbody tr');
-            
-            rows.forEach(row => {
-                const text = row.textContent.toLowerCase();
-                row.style.display = text.includes(searchTerm) ? '' : 'none';
-            });
-        });
+//  Event Delegation للزرار تعديل وحذف
+document.getElementById("recentRequestsBody").addEventListener("click", function(e) {
+    const btn = e.target.closest(".btn");
+    if (!btn) return;
 
-        // Fermer les modals en cliquant à l'extérieur
-        window.addEventListener('click', function(e) {
-            if (e.target.classList.contains('modal')) {
-                e.target.classList.remove('active');
-            }
-        });
+    const row = btn.closest("tr");
+    const id = row.dataset.id;
+    const cells = row.querySelectorAll("td");
 
-        // Attacher les événements aux boutons du tableau
-        document.addEventListener('DOMContentLoaded', function() {
-            // Boutons "Modifier"
-            document.querySelectorAll('.btn-primary').forEach(btn => {
-                btn.addEventListener('click', function() {
-                    openEditEmployeeModal();
-                });
-            });
+    if(btn.classList.contains("btn-primary")) { // تعديل
+        document.getElementById('editEmployeeLastName').value = cells[0].textContent.trim();
+        document.getElementById('editEmployeeFirstName').value = cells[1].textContent.trim();
+        document.getElementById('editEmployeePosition').value = cells[2].textContent.trim();
+        document.getElementById('editEmployeeEmail').value = cells[3].textContent.trim();
+        document.getElementById('editEmployeeDepartment').value = cells[4].textContent.trim();
+        document.getElementById('editEmployeeBalance').value = parseFloat(cells[5].textContent.trim());
+        document.getElementById('editEmployeeForm').dataset.id = id;
+        openEditEmployeeModal();
+    }
 
-            // Boutons "Ajuster solde"
-            document.querySelectorAll('.btn-warning').forEach(btn => {
-                btn.addEventListener('click', function() {
-                    const row = this.closest('tr');
-                    const name = row.cells[1].textContent + ' ' + row.cells[0].textContent;
-                    const balance = parseFloat(row.cells[5].textContent);
-                    
-                    document.getElementById('balanceEmployeeName').value = name;
-                    document.getElementById('currentBalance').value = balance;
-                    document.getElementById('newBalance').value = balance + ' jours';
-                    
-                    openAdjustBalanceModal();
-                });
-            });
+    if(btn.classList.contains("btn-danger")) { // حذف
+         if(confirm("Voulez-vous vraiment supprimer cet employé ?")) {
+            fetch("../../backend/delete_user.php", {
+                method: "POST",
+                headers: {"Content-Type": "application/json"},
+                body: JSON.stringify({id})
+            })
+            .then(res => res.json())
+            .then(result => {
+                if(result.success) {
+                    alert("✔️ Employé supprimé !");
+                    chargerEmployes(); // إعادة تحميل الجدول
+                    window.location.href = "Gestion-des-employés.php";
 
-            // Boutons "Supprimer"
-            document.querySelectorAll('.btn-danger').forEach(btn => {
-                btn.addEventListener('click', function() {
-                    if (confirm('Êtes-vous sûr de vouloir supprimer cet employé ?')) {
-                        showNotification('success', 'Succès', 'L\'employé a été supprimé avec succès.');
-                    }
-                });
-            });
-        });
-    </script>
+                } else {
+                    alert("❌ Erreur: " + result.message);
+                }
+            })
+            .catch(err => console.error(err));
+        }
+    }
+});
+
+// ✅ عند إرسال الفورم ديال التعديل
+document.getElementById('editEmployeeForm').addEventListener('submit', async function(e){
+    e.preventDefault();
+    const id = this.dataset.id;
+        console.log("ID sélectionné:", id); // هاد الخط مهم باش تشوف واش كيتعمر
+    const dataToSend = {
+    id: id,
+    nom: document.getElementById('editEmployeeLastName').value.trim(),
+    prenom: document.getElementById('editEmployeeFirstName').value.trim(),
+    poste: document.getElementById('editEmployeePosition').value.trim(),
+    email: document.getElementById('editEmployeeEmail').value.trim(),
+    departement: document.getElementById('editEmployeeDepartment').value,
+    solde: parseFloat(document.getElementById('editEmployeeBalance').value)
+};
+
+
+    const formData = new FormData(this);
+    formData.append('id', id);
+
+    try {
+        const response = await fetch("../../backend/edit_user.php", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(dataToSend)
+});
+const result = await response.json();     // غادي يفشل إلا ما كانش JSON صحيح
+        
+        if(result.success){
+            alert("✔️ Employé modifié avec succès !");
+            closeEditEmployeeModal();
+            chargerEmployes();
+            window.location.href = "Gestion-des-employés.php";
+        } else {
+            alert("❌ Erreur: " + result.message);
+        }
+    } catch(err){
+        console.error("Erreur lors de la mise à jour:", err);
+    }
+});
+
+
+// 🔥 تحميل المستخدمين عند فتح الصفحة
+document.addEventListener('DOMContentLoaded', chargerEmployes);
+</script>
+
+
 </body>
 </html>
