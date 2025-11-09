@@ -7,8 +7,13 @@
 }
     $users = $db->users;
     $departements = $users->distinct("departement");
-    $count_users = $users->countDocuments();
+    $departements = array_filter(array_map(function($d) {
+        return trim(strtolower($d)); // نحيد المسافات ونوحد الكتابة
+    }, $departements));
+
+    $departements = array_unique($departements); // نضمن التفرّد
     $count = count($departements);
+    $count_users = $users->countDocuments();
     $cursor = $db->Demande->find();
    $finde = iterator_to_array($users->find());
 $finde = array_map(function($employe) {
@@ -261,6 +266,10 @@ $recentUsers = iterator_to_array($recentUsers);
                 <div class="form-group">
                     <label for="employeeEmail">Password *</label>
                     <input type="password" id="employepassword" name="password" required placeholder="Ex: pass123">
+                </div>
+                <div class="form-group">
+                    <label for="employeeAdress">Adress *</label>
+                    <input type="text" id="employeAdress" name="Adress" required placeholder="Ex: Laayoune">
                 </div>
                 <div class="form-row">
                     <div class="form-group">

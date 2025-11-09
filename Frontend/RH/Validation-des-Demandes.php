@@ -1,3 +1,95 @@
+<?php
+session_start();
+if (empty($_SESSION['_id'])) {
+    header("location:../logine.php");
+    exit;
+}
+
+require("../../backend/connection.php"); // <-- تأكد المسار و أن connection.php يعرّف $db
+use MongoDB\BSON\ObjectId;
+use MongoDB\BSON\UTCDateTime;
+    $users = $db->users;
+    $id = new ObjectId($_SESSION['_id']);
+    $user = $users->findOne(['_id'=>$id]);
+
+    if(!$user || $user['type_salaire'] !== "rh"){
+        header("Location: ../login.php");
+        exit;
+    }
+// Helper: extract integer days from strings like "5 jours" or numeric
+function extractDays($v) {
+    if ($v === null) return 0;
+    if (is_numeric($v)) return (int)$v;
+    if (preg_match('/\d+/', (string)$v, $m)) return (int)$m[0];
+    return 0;
+}
+
+// --- جلب المستخدمين في كاش (map) باش نربط user_id بسرعة
+$usersCursor = $db->users->find();
+$users = [];
+foreach ($usersCursor as $u) {
+    $users[(string)$u['_id']] = $u;
+}
+
+// --- جلب جميع الطلبات (مرتبة تنازلياً حسب created_at إذا موجود)
+$cursor = $db->Demande->find([], ['sort' => ['created_at' => -1]]);
+$results = iterator_to_array($cursor);
+
+// --- إحصائيات وتهيئة مصفوفة للـUI
+$totalDays = 0;
+$NomberEnAttenr = 0;
+$NomberApprove = 0;
+$NomberRefuser = 0;
+
+$demandeRows = [];
+
+foreach ($results as $demande) {
+    $validDays = isset($demande['validDays']) ? $demande['validDays'] : 0;
+    $days = extractDays($validDays);
+    $totalDays += $days;
+
+    $status = isset($demande['status']) ? mb_strtolower(trim($demande['status'])) : '';
+
+    if ($status === 'en attente' || $status === 'pending') {
+        $NomberEnAttenr++;
+    } elseif (strpos($status, 'appr') !== false || $status === 'approve' || $status === 'approuvée') {
+        $NomberApprove++;
+    } elseif (strpos($status, 'refus') !== false || $status === 'refuser' || $status === 'refusée') {
+        $NomberRefuser++;
+    }
+
+    // user info
+    $userInfo = null;
+    if (isset($demande['user_id']) && isset($users[(string)$demande['user_id']])) {
+        $userInfo = $users[(string)$demande['user_id']];
+    }
+
+    $demandeRows[] = [
+        '_id' => (string)$demande['_id'],
+        'user_id' => isset($demande['user_id']) ? (string)$demande['user_id'] : null,
+        'type' => $demande['type'] ?? '',
+        'startDate' => $demande['startDate'] ?? ($demande['dateDebut'] ?? ''),
+        'endDate' => $demande['endDate'] ?? ($demande['dateFin'] ?? ''),
+        'validDays' => $demande['validDays'] ?? ($days . ' jours'),
+        'status' => $demande['status'] ?? '',
+        'dateDemande' => $demande['dateDemande'] ?? ($demande['created_at'] ?? ''),
+        'file' => $demande['file'] ?? '',
+        'user' => $userInfo
+    ];
+
+}
+
+// --- تحقق واش المستخدم الحالي عندو طلب en attente (لـsidebar)
+$cursor_rh = $db->Demande->find(['user_id' => $_SESSION['_id']]);
+$finde_rh = iterator_to_array($cursor_rh);
+$hasPending = false;
+foreach ($finde_rh as $d) {
+    if (isset($d['status']) && mb_strtolower($d['status']) === 'en attente') {
+        $hasPending = true;
+        break;
+    }
+}
+?>
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -7,6 +99,13 @@
     <link rel="icon" href="../../image/ofppt-logo.png" type="image/png">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="css/Validation-des-Demandes.css">
+    <style>
+        /* quelques classes صغيرة ضرورية إذا ما كانتش فالـCSS الأصلي */
+        .badge { padding: 4px 8px; border-radius: 6px; font-size: 0.85rem; display:inline-block; }
+        .badge-pending { background:#f0ad4e; color:#fff; }
+        .badge-approved { background:#28a745; color:#fff; }
+        .badge-rejected { background:#dc3545; color:#fff; }
+    </style>
 </head>
 <body>
     <!-- HEADER -->
@@ -53,10 +152,15 @@
                     <i class="fas fa-clipboard-list"></i>
                     Validation de demande
                 </a>
-                <a href="Nouvelle_demande.php" data-section="config">
-                    <i class="fa-solid fa-plus"></i>
-                    Nouvelle demande
+                <?php if ($hasPending): ?>
+                <a href="#" style="color: gray; pointer-events: none;">
+                    <i class="fa-solid fa-ban"></i> Demande en attente
                 </a>
+                <?php else: ?>
+                    <a href="Nouvelle_demande.php">
+                        <i class="fa-solid fa-plus"></i> Nouvelle demande
+                    </a>
+                <?php endif; ?>
                 <a href="Configuration.php">
                     <i class="fas fa-cog"></i>
                     Configuration
@@ -87,7 +191,7 @@
                         <i class="fas fa-clock"></i>
                     </div>
                     <div class="stat-info">
-                        <h3>8</h3>
+                        <h3><?php echo $NomberEnAttenr ?></h3>
                         <p>En attente</p>
                     </div>
                 </div>
@@ -96,8 +200,8 @@
                         <i class="fas fa-check-double"></i>
                     </div>
                     <div class="stat-info">
-                        <h3>24</h3>
-                        <p>Approuvées ce mois</p>
+                        <h3><?php echo $NomberApprove?> </h3>
+                        <p>Approuvées</p>
                     </div>
                 </div>
                 <div class="stat-card">
@@ -105,8 +209,8 @@
                         <i class="fas fa-times-circle"></i>
                     </div>
                     <div class="stat-info">
-                        <h3>3</h3>
-                        <p>Refusées ce mois</p>
+                        <h3><?php echo $NomberRefuser?></h3>
+                        <p>Refusées</p>
                     </div>
                 </div>
                 <div class="stat-card">
@@ -114,7 +218,7 @@
                         <i class="fas fa-calendar-alt"></i>
                     </div>
                     <div class="stat-info">
-                        <h3>156</h3>
+                        <h3><?php echo $totalDays ?></h3>
                         <p>Total jours demandés</p>
                     </div>
                 </div>
@@ -129,16 +233,16 @@
                 <div class="filter-group">
                     <select class="btn btn-secondary" id="filterStatus">
                         <option value="">Tous les statuts</option>
-                        <option value="pending" selected>En attente</option>
-                        <option value="approved">Approuvées</option>
-                        <option value="rejected">Refusées</option>
+                        <option value="en attente" selected>En attente</option>
+                        <option value="approuvée">Approuvées</option>
+                        <option value="refusée">Refusées</option>
                     </select>
                     <select class="btn btn-secondary" id="filterType">
                         <option value="">Tous les types</option>
-                        <option value="annuel">Congé annuel</option>
-                        <option value="maladie">Congé maladie</option>
-                        <option value="exceptionnel">Congé exceptionnel</option>
-                        <option value="parental">Congé parental</option>
+                        <option value="Congé annuel">Congé annuel</option>
+                        <option value="Congé maladie">Congé maladie</option>
+                        <option value="Congé exceptionnel">Congé exceptionnel</option>
+                        <option value="Congé parental">Congé parental</option>
                     </select>
                 </div>
             </div>
@@ -149,59 +253,24 @@
                     <i class="fas fa-exclamation-circle" style="color: var(--warning-color);"></i>
                     Demandes en attente de validation
                 </h3>
-                
-                <div class="request-card priority-high">
-                    <div class="request-header">
-                        <div class="request-employee">
-                            <div class="employee-avatar-small">FA</div>
-                            <div>
-                                <strong style="color: var(--primary-color); font-size: 1.1rem;">Fatima Alami</strong>
-                                <p style="color: #7f8c8d; font-size: 0.85rem; margin-top: 0.2rem;">Développeur Full Stack</p>
-                            </div>
-                        </div>
-                        <span class="badge badge-pending">En attente</span>
-                    </div>
-                    <div class="request-info">
-                        <div class="info-item">
-                            <i class="fas fa-tag"></i>
-                            <strong>Type:</strong> Congé annuel
-                        </div>
-                        <div class="info-item">
-                            <i class="fas fa-calendar"></i>
-                            <strong>Du:</strong> 15/11/2025
-                        </div>
-                        <div class="info-item">
-                            <i class="fas fa-calendar"></i>
-                            <strong>Au:</strong> 25/11/2025
-                        </div>
-                        <div class="info-item">
-                            <i class="fas fa-hourglass-half"></i>
-                            <strong>Durée:</strong> 10 jours
-                        </div>
-                    </div>
-                    <p style="margin: 0.8rem 0; color: var(--text-dark);">
-                        <strong>Motif:</strong> Vacances familiales annuelles
-                    </p>
-                    <div class="action-buttons" style="margin-top: 1rem;">
-                        <button class="btn btn-primary btn-sm" onclick="openRequestDetails(1)">
-                            <i class="fas fa-eye"></i> Détails
-                        </button>
-                        <button class="btn btn-success btn-sm" onclick="approveRequest(1)">
-                            <i class="fas fa-check"></i> Approuver
-                        </button>
-                        <button class="btn btn-danger btn-sm" onclick="rejectRequest(1)">
-                            <i class="fas fa-times"></i> Refuser
-                        </button>
-                    </div>
-                </div>
 
+                <!-- هنا نعرض البطاقات من قاعدة البيانات -->
+                <?php foreach ($demandeRows as $index => $row): 
+                    // نعرض فقط الطلبات en attente فهاد الكارد section
+                    $statusLower = mb_strtolower($row['status']);
+                    if ($statusLower !== 'en attente' && $statusLower !== 'pending') continue;
+
+                    $user = $row['user'];
+                    $avatar = $user ? strtoupper((($user['prenom'] ?? '')[0] ?? '') . (($user['nom'] ?? '')[0] ?? '')) : 'US';
+                    $fullName = $user ? (($user['prenom'] ?? '') . ' ' . ($user['nom'] ?? '')) : 'Utilisateur inconnu';
+                ?>
                 <div class="request-card priority-medium">
                     <div class="request-header">
                         <div class="request-employee">
-                            <div class="employee-avatar-small">YB</div>
+                            <div class="employee-avatar-small"><?php echo htmlspecialchars($avatar); ?></div>
                             <div>
-                                <strong style="color: var(--primary-color); font-size: 1.1rem;">Youssef Benali</strong>
-                                <p style="color: #7f8c8d; font-size: 0.85rem; margin-top: 0.2rem;">Chef de Projet</p>
+                                <strong style="color: var(--primary-color); font-size: 1.1rem;"><?php echo htmlspecialchars($fullName); ?></strong>
+                                <p style="color: #7f8c8d; font-size: 0.85rem; margin-top: 0.2rem;"><?php echo htmlspecialchars($user['poste'] ?? '') ?></p>
                             </div>
                         </div>
                         <span class="badge badge-pending">En attente</span>
@@ -209,88 +278,45 @@
                     <div class="request-info">
                         <div class="info-item">
                             <i class="fas fa-tag"></i>
-                            <strong>Type:</strong> Congé maladie
+                            <strong>Type:</strong> <?php echo htmlspecialchars($row['type']); ?>
                         </div>
                         <div class="info-item">
                             <i class="fas fa-calendar"></i>
-                            <strong>Du:</strong> 05/11/2025
+                            <strong>Du:</strong> <?php echo htmlspecialchars($row['startDate']); ?>
                         </div>
                         <div class="info-item">
                             <i class="fas fa-calendar"></i>
-                            <strong>Au:</strong> 08/11/2025
+                            <strong>Au:</strong> <?php echo htmlspecialchars($row['endDate']); ?>
                         </div>
                         <div class="info-item">
                             <i class="fas fa-hourglass-half"></i>
-                            <strong>Durée:</strong> 4 jours
+                            <strong>Durée:</strong> <?php echo htmlspecialchars($row['validDays']); ?>
                         </div>
                     </div>
                     <p style="margin: 0.8rem 0; color: var(--text-dark);">
-                        <strong>Motif:</strong> Grippe saisonnière - Certificat médical fourni
+                        <strong>Motif:</strong> <?php echo htmlspecialchars($row['file'] ?? '—'); ?>
                     </p>
                     <div class="action-buttons" style="margin-top: 1rem;">
-                        <button class="btn btn-primary btn-sm" onclick="openRequestDetails(2)">
+                        <button class="btn btn-primary btn-sm" onclick="openRequestDetails('<?php echo $row['_id']; ?>')">
                             <i class="fas fa-eye"></i> Détails
                         </button>
-                        <button class="btn btn-success btn-sm" onclick="approveRequest(2)">
+                        <button class="btn btn-success btn-sm btn-approve" data-id="<?php echo $row['_id']; ?>">
                             <i class="fas fa-check"></i> Approuver
                         </button>
-                        <button class="btn btn-danger btn-sm" onclick="rejectRequest(2)">
+                        <button class="btn btn-danger btn-sm btn-reject" data-id="<?php echo $row['_id']; ?>">
                             <i class="fas fa-times"></i> Refuser
                         </button>
                     </div>
                 </div>
+                <?php endforeach; ?>
 
-                <div class="request-card priority-low">
-                    <div class="request-header">
-                        <div class="request-employee">
-                            <div class="employee-avatar-small">SH</div>
-                            <div>
-                                <strong style="color: var(--primary-color); font-size: 1.1rem;">Salma Haddad</strong>
-                                <p style="color: #7f8c8d; font-size: 0.85rem; margin-top: 0.2rem;">Designer UX/UI</p>
-                            </div>
-                        </div>
-                        <span class="badge badge-pending">En attente</span>
-                    </div>
-                    <div class="request-info">
-                        <div class="info-item">
-                            <i class="fas fa-tag"></i>
-                            <strong>Type:</strong> Congé exceptionnel
-                        </div>
-                        <div class="info-item">
-                            <i class="fas fa-calendar"></i>
-                            <strong>Du:</strong> 20/12/2025
-                        </div>
-                        <div class="info-item">
-                            <i class="fas fa-calendar"></i>
-                            <strong>Au:</strong> 21/12/2025
-                        </div>
-                        <div class="info-item">
-                            <i class="fas fa-hourglass-half"></i>
-                            <strong>Durée:</strong> 2 jours
-                        </div>
-                    </div>
-                    <p style="margin: 0.8rem 0; color: var(--text-dark);">
-                        <strong>Motif:</strong> Événement familial important
-                    </p>
-                    <div class="action-buttons" style="margin-top: 1rem;">
-                        <button class="btn btn-primary btn-sm" onclick="openRequestDetails(3)">
-                            <i class="fas fa-eye"></i> Détails
-                        </button>
-                        <button class="btn btn-success btn-sm" onclick="approveRequest(3)">
-                            <i class="fas fa-check"></i> Approuver
-                        </button>
-                        <button class="btn btn-danger btn-sm" onclick="rejectRequest(3)">
-                            <i class="fas fa-times"></i> Refuser
-                        </button>
-                    </div>
-                </div>
             </div>
 
             <!-- TABLEAU DE TOUTES LES DEMANDES -->
             <div class="card">
                 <h3 style="margin-bottom: 1rem; color: var(--primary-color);">Historique des demandes</h3>
                 <div class="table-container">
-                    <table>
+                    <table id="demandeTable">
                         <thead>
                             <tr>
                                 <th>Employé <i class="fas fa-sort"></i></th>
@@ -304,152 +330,59 @@
                             </tr>
                         </thead>
                         <tbody>
-                            <tr>
-                                <td><strong>Fatima Alami</strong></td>
-                                <td>Congé annuel</td>
-                                <td>15/11/2025</td>
-                                <td>25/11/2025</td>
-                                <td><strong>10 jours</strong></td>
-                                <td><span class="badge badge-pending">En attente</span></td>
-                                <td>28/10/2025</td>
+                            <?php foreach ($demandeRows as $row): 
+                                $user = $row['user'];
+                                $empName = $user ? (($user['prenom'] ?? '') . ' ' . ($user['nom'] ?? '')) : 'Utilisateur inconnu';
+                                $status = $row['status'] ?? '';
+                                $statusLower = mb_strtolower($status);
+                                $badgeClass = 'badge-pending';
+                                if (strpos($statusLower,'appr') !== false) $badgeClass = 'badge-approved';
+                                if (strpos($statusLower,'refus') !== false) $badgeClass = 'badge-rejected';
+                            ?>
+                            <tr data-id="<?php echo $row['_id']; ?>" data-status="<?php echo htmlspecialchars($statusLower); ?>">
+                                <td><strong><?php echo htmlspecialchars($empName); ?></strong></td>
+                                <td><?php echo htmlspecialchars($row['type']); ?></td>
+                                <td><?php echo htmlspecialchars($row['startDate']); ?></td>
+                                <td><?php echo htmlspecialchars($row['endDate']); ?></td>
+                                <td><strong><?php echo htmlspecialchars($row['validDays']); ?></strong></td>
+                                <td><span class="badge <?php echo $badgeClass; ?>"><?php echo htmlspecialchars($status); ?></span></td>
+                                <?php
+                                $dateDemande = '';
+                                if (isset($row['dateDemande'])) {
+                                    // إذا كانت MongoDB\BSON\UTCDateTime
+                                    if ($row['dateDemande'] instanceof MongoDB\BSON\UTCDateTime) {
+                                        $dateDemande = $row['dateDemande']->toDateTime()->format('Y-m-d H:i:s');
+                                    } 
+                                    // إذا كانت timestamp بالميلي ثانية
+                                    elseif (is_numeric($row['dateDemande'])) {
+                                        $dateDemande = date('Y-m-d H:i:s', $row['dateDemande'] / 1000);
+                                    } 
+                                    // إذا كانت string
+                                    else {
+                                        $dateDemande = $row['dateDemande'];
+                                    }
+                                } elseif (isset($row['created_at']) && $row['created_at'] instanceof MongoDB\BSON\UTCDateTime) {
+                                    $dateDemande = $row['created_at']->toDateTime()->format('Y-m-d H:i:s');
+                                }
+                                ?>
+                                <td><?php echo htmlspecialchars($dateDemande); ?></td>
+
                                 <td>
                                     <div class="action-buttons">
-                                        <button class="btn btn-sm btn-primary" onclick="openRequestDetails(1)">
+                                        <button class="btn btn-sm btn-primary" onclick="openRequestDetails('<?php echo $row['_id']; ?>')">
                                             <i class="fas fa-eye"></i>
                                         </button>
-                                        <button class="btn btn-sm btn-success" onclick="approveRequest(1)">
-                                            <i class="fas fa-check"></i>
-                                        </button>
-                                        <button class="btn btn-sm btn-danger" onclick="rejectRequest(1)">
-                                            <i class="fas fa-times"></i>
-                                        </button>
+                                        <?php if (mb_strtolower($row['status']) === 'en attente' || mb_strtolower($row['status']) === 'pending'): ?>
+                                            <button class="btn btn-sm btn-success btn-approve" data-id="<?php echo $row['_id']; ?>"><i class="fas fa-check"></i></button>
+                                            <button class="btn btn-sm btn-danger btn-reject" data-id="<?php echo $row['_id']; ?>"><i class="fas fa-times"></i></button>
+                                        <?php endif; ?>
                                     </div>
                                 </td>
                             </tr>
-                            <tr>
-                                <td><strong>Youssef Benali</strong></td>
-                                <td>Congé maladie</td>
-                                <td>05/11/2025</td>
-                                <td>08/11/2025</td>
-                                <td><strong>4 jours</strong></td>
-                                <td><span class="badge badge-pending">En attente</span></td>
-                                <td>27/10/2025</td>
-                                <td>
-                                    <div class="action-buttons">
-                                        <button class="btn btn-sm btn-primary" onclick="openRequestDetails(2)">
-                                            <i class="fas fa-eye"></i>
-                                        </button>
-                                        <button class="btn btn-sm btn-success" onclick="approveRequest(2)">
-                                            <i class="fas fa-check"></i>
-                                        </button>
-                                        <button class="btn btn-sm btn-danger" onclick="rejectRequest(2)">
-                                            <i class="fas fa-times"></i>
-                                        </button>
-                                    </div>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td><strong>Salma Haddad</strong></td>
-                                <td>Congé exceptionnel</td>
-                                <td>20/12/2025</td>
-                                <td>21/12/2025</td>
-                                <td><strong>2 jours</strong></td>
-                                <td><span class="badge badge-pending">En attente</span></td>
-                                <td>26/10/2025</td>
-                                <td>
-                                    <div class="action-buttons">
-                                        <button class="btn btn-sm btn-primary" onclick="openRequestDetails(3)">
-                                            <i class="fas fa-eye"></i>
-                                        </button>
-                                        <button class="btn btn-sm btn-success" onclick="approveRequest(3)">
-                                            <i class="fas fa-check"></i>
-                                        </button>
-                                        <button class="btn btn-sm btn-danger" onclick="rejectRequest(3)">
-                                            <i class="fas fa-times"></i>
-                                        </button>
-                                    </div>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td><strong>Karim Idrissi</strong></td>
-                                <td>Congé annuel</td>
-                                <td>10/10/2025</td>
-                                <td>20/10/2025</td>
-                                <td><strong>10 jours</strong></td>
-                                <td><span class="badge badge-approved">Approuvée</span></td>
-                                <td>15/09/2025</td>
-                                <td>
-                                    <div class="action-buttons">
-                                        <button class="btn btn-sm btn-primary" onclick="openRequestDetails(4)">
-                                            <i class="fas fa-eye"></i>
-                                        </button>
-                                    </div>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td><strong>Nadia Jaber</strong></td>
-                                <td>Congé annuel</td>
-                                <td>05/09/2025</td>
-                                <td>15/09/2025</td>
-                                <td><strong>10 jours</strong></td>
-                                <td><span class="badge badge-approved">Approuvée</span></td>
-                                <td>10/08/2025</td>
-                                <td>
-                                    <div class="action-buttons">
-                                        <button class="btn btn-sm btn-primary" onclick="openRequestDetails(5)">
-                                            <i class="fas fa-eye"></i>
-                                        </button>
-                                    </div>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td><strong>Omar Khalil</strong></td>
-                                <td>Congé parental</td>
-                                <td>01/08/2025</td>
-                                <td>31/08/2025</td>
-                                <td><strong>30 jours</strong></td>
-                                <td><span class="badge badge-rejected">Refusée</span></td>
-                                <td>15/07/2025</td>
-                                <td>
-                                    <div class="action-buttons">
-                                        <button class="btn btn-sm btn-primary" onclick="openRequestDetails(6)">
-                                            <i class="fas fa-eye"></i>
-                                        </button>
-                                    </div>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td><strong>Zineb Lahlou</strong></td>
-                                <td>Congé maladie</td>
-                                <td>20/07/2025</td>
-                                <td>23/07/2025</td>
-                                <td><strong>4 jours</strong></td>
-                                <td><span class="badge badge-approved">Approuvée</span></td>
-                                <td>18/07/2025</td>
-                                <td>
-                                    <div class="action-buttons">
-                                        <button class="btn btn-sm btn-primary" onclick="openRequestDetails(7)">
-                                            <i class="fas fa-eye"></i>
-                                        </button>
-                                    </div>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td><strong>Amina El Fassi</strong></td>
-                                <td>Congé annuel</td>
-                                <td>01/07/2025</td>
-                                <td>15/07/2025</td>
-                                <td><strong>14 jours</strong></td>
-                                <td><span class="badge badge-approved">Approuvée</span></td>
-                                <td>05/06/2025</td>
-                                <td>
-                                    <div class="action-buttons">
-                                        <button class="btn btn-sm btn-primary" onclick="openRequestDetails(8)">
-                                            <i class="fas fa-eye"></i>
-                                        </button>
-                                    </div>
-                                </td>
-                            </tr>
+                            <?php endforeach; ?>
+                            <?php if (count($demandeRows) === 0): ?>
+                                <tr><td colspan="8">Aucune demande trouvée.</td></tr>
+                            <?php endif; ?>
                         </tbody>
                     </table>
                 </div>
@@ -466,23 +399,23 @@
                     <i class="fas fa-times"></i>
                 </button>
             </div>
-            
+
             <div class="detail-grid">
                 <div class="detail-item">
                     <label>Employé</label>
-                    <strong id="detailEmployee">Fatima Alami</strong>
+                    <strong id="detailEmployee">—</strong>
                 </div>
                 <div class="detail-item">
                     <label>Poste</label>
-                    <strong id="detailPosition">Développeur Full Stack</strong>
+                    <strong id="detailPosition">—</strong>
                 </div>
                 <div class="detail-item">
                     <label>Département</label>
-                    <strong id="detailDepartment">Informatique</strong>
+                    <strong id="detailDepartment">—</strong>
                 </div>
                 <div class="detail-item">
                     <label>Email</label>
-                    <strong id="detailEmail">fatima.alami@entreprise.com</strong>
+                    <strong id="detailEmail">—</strong>
                 </div>
             </div>
 
@@ -491,27 +424,27 @@
                 <div class="detail-grid">
                     <div class="detail-item">
                         <label>Type de congé</label>
-                        <strong id="detailType">Congé annuel</strong>
+                        <strong id="detailType">—</strong>
                     </div>
                     <div class="detail-item">
                         <label>Statut</label>
-                        <strong><span class="badge badge-pending" id="detailStatus">En attente</span></strong>
+                        <strong><span class="badge badge-pending" id="detailStatus">—</span></strong>
                     </div>
                     <div class="detail-item">
                         <label>Date de début</label>
-                        <strong id="detailStartDate">15/11/2025</strong>
+                        <strong id="detailStartDate">—</strong>
                     </div>
                     <div class="detail-item">
                         <label>Date de fin</label>
-                        <strong id="detailEndDate">25/11/2025</strong>
+                        <strong id="detailEndDate">—</strong>
                     </div>
                     <div class="detail-item">
                         <label>Durée totale</label>
-                        <strong id="detailDuration" style="color: var(--secondary-color);">10 jours ouvrables</strong>
+                        <strong id="detailDuration" style="color: var(--secondary-color);">—</strong>
                     </div>
                     <div class="detail-item">
                         <label>Date de la demande</label>
-                        <strong id="detailRequestDate">28/10/2025</strong>
+                        <strong id="detailRequestDate">—</strong>
                     </div>
                 </div>
             </div>
@@ -521,18 +454,18 @@
                 <div class="detail-grid">
                     <div class="detail-item">
                         <label>Solde actuel</label>
-                        <strong id="detailCurrentBalance" style="color: var(--success-color);">22.5 jours</strong>
+                        <strong id="detailCurrentBalance" style="color: var(--success-color);">—</strong>
                     </div>
                     <div class="detail-item">
                         <label>Après validation</label>
-                        <strong id="detailAfterBalance" style="color: var(--warning-color);">12.5 jours</strong>
+                        <strong id="detailAfterBalance" style="color: var(--warning-color);">—</strong>
                     </div>
                 </div>
             </div>
 
             <div class="form-group">
-                <label>Motif de la demande</label>
-                <textarea id="detailReason" readonly style="background: var(--bg-light); min-height: 80px;">Vacances familiales annuelles</textarea>
+                <label>Motif / fichier</label>
+                <textarea id="detailReason" readonly style="background: var(--bg-light); min-height: 80px;">—</textarea>
             </div>
 
             <div class="form-group" id="commentSection" style="display: none;">
@@ -558,76 +491,50 @@
     </div>
 
     <script>
-        // Données d'exemple pour les demandes
-        const requestsData = {
-            1: {
-                employee: 'Fatima Alami',
-                position: 'Développeur Full Stack',
-                department: 'Informatique',
-                email: 'fatima.alami@entreprise.com',
-                type: 'Congé annuel',
-                status: 'En attente',
-                startDate: '15/11/2025',
-                endDate: '25/11/2025',
-                duration: '10 jours',
-                requestDate: '28/10/2025',
-                currentBalance: '22.5',
-                afterBalance: '12.5',
-                reason: 'Vacances familiales annuelles'
-            },
-            2: {
-                employee: 'Youssef Benali',
-                position: 'Chef de Projet',
-                department: 'Informatique',
-                email: 'youssef.benali@entreprise.com',
-                type: 'Congé maladie',
-                status: 'En attente',
-                startDate: '05/11/2025',
-                endDate: '08/11/2025',
-                duration: '4 jours',
-                requestDate: '27/10/2025',
-                currentBalance: '18',
-                afterBalance: '14',
-                reason: 'Grippe saisonnière - Certificat médical fourni'
-            },
-            3: {
-                employee: 'Salma Haddad',
-                position: 'Designer UX/UI',
-                department: 'Marketing',
-                email: 'salma.haddad@entreprise.com',
-                type: 'Congé exceptionnel',
-                status: 'En attente',
-                startDate: '20/12/2025',
-                endDate: '21/12/2025',
-                duration: '2 jours',
-                requestDate: '26/10/2025',
-                currentBalance: '20',
-                afterBalance: '18',
-                reason: 'Événement familial important'
-            }
+        // تحويل PHP data لشي structure JS صغيرة للاستعمال فالـmodal و الـactions
+        const demandes = {};
+        <?php foreach ($demandeRows as $r): 
+            $user = $r['user'];
+            $empName = $user ? (($user['prenom'] ?? '') . ' ' . ($user['nom'] ?? '')) : 'Utilisateur inconnu';
+            $email = $user['email'] ?? ($user['mail'] ?? '');
+            $poste = $user['poste'] ?? '';
+            $solde = isset($user['solde']) ? $user['solde'] : '';
+            $id = $r['_id'];
+        ?>
+        demandes["<?php echo $id; ?>"] = {
+            id: "<?php echo $id; ?>",
+            employee: "<?php echo htmlspecialchars($empName, ENT_QUOTES); ?>",
+            position: "<?php echo htmlspecialchars($poste, ENT_QUOTES); ?>",
+            department: "<?php echo htmlspecialchars($user['departement'] ?? '', ENT_QUOTES); ?>",
+            email: "<?php echo htmlspecialchars($email, ENT_QUOTES); ?>",
+            type: "<?php echo htmlspecialchars($r['type'], ENT_QUOTES); ?>",
+            status: "<?php echo htmlspecialchars($r['status'], ENT_QUOTES); ?>",
+            startDate: "<?php echo htmlspecialchars($r['startDate'], ENT_QUOTES); ?>",
+            endDate: "<?php echo htmlspecialchars($r['endDate'], ENT_QUOTES); ?>",
+            duration: "<?php echo htmlspecialchars($r['validDays'], ENT_QUOTES); ?>",
+            requestDate: "<?php echo htmlspecialchars($r['dateDemande'], ENT_QUOTES); ?>",
+            reason: "<?php echo htmlspecialchars($r['file'] ?? '', ENT_QUOTES); ?>",
+            user_solde: "<?php echo htmlspecialchars($solde, ENT_QUOTES); ?>"
         };
+        <?php endforeach; ?>
 
         let currentRequestId = null;
         let currentAction = null;
 
-        // Fonction pour afficher/masquer la sidebar sur mobile
         function toggleSidebar() {
-            const sidebar = document.getElementById('sidebar');
-            sidebar.classList.toggle('active');
+            document.getElementById('sidebar').classList.toggle('active');
         }
 
-        // Fonction pour afficher une notification
         function showNotification(type, title, message) {
             const notification = document.getElementById('notification');
             const notificationTitle = document.getElementById('notificationTitle');
             const notificationMessage = document.getElementById('notificationMessage');
             const icon = notification.querySelector('.notification-icon');
-            
+
             notification.className = 'notification ' + type;
             notificationTitle.textContent = title;
             notificationMessage.textContent = message;
-            
-            // Changer l'icône selon le type
+
             if (type === 'success') {
                 icon.className = 'notification-icon fas fa-check-circle';
             } else if (type === 'error') {
@@ -635,58 +542,59 @@
             } else if (type === 'warning') {
                 icon.className = 'notification-icon fas fa-exclamation-triangle';
             }
-            
+
             notification.classList.add('active');
-            
-            setTimeout(() => {
-                notification.classList.remove('active');
-            }, 4000);
+            setTimeout(() => notification.classList.remove('active'), 3500);
         }
 
-        // Fonction pour ouvrir les détails d'une demande
         function openRequestDetails(requestId) {
             currentRequestId = requestId;
-            const data = requestsData[requestId];
-            
-            if (data) {
-                document.getElementById('detailEmployee').textContent = data.employee;
-                document.getElementById('detailPosition').textContent = data.position;
-                document.getElementById('detailDepartment').textContent = data.department;
-                document.getElementById('detailEmail').textContent = data.email;
-                document.getElementById('detailType').textContent = data.type;
-                
-                const statusBadge = document.getElementById('detailStatus');
-                statusBadge.textContent = data.status;
-                statusBadge.className = 'badge badge-' + (data.status === 'En attente' ? 'pending' : data.status === 'Approuvée' ? 'approved' : 'rejected');
-                
-                document.getElementById('detailStartDate').textContent = data.startDate;
-                document.getElementById('detailEndDate').textContent = data.endDate;
-                document.getElementById('detailDuration').textContent = data.duration + ' ouvrables';
-                document.getElementById('detailRequestDate').textContent = data.requestDate;
-                document.getElementById('detailCurrentBalance').textContent = data.currentBalance + ' jours';
-                document.getElementById('detailAfterBalance').textContent = data.afterBalance + ' jours';
-                document.getElementById('detailReason').value = data.reason;
-                
-                // Masquer la section commentaire et réinitialiser
-                document.getElementById('commentSection').style.display = 'none';
-                document.getElementById('decisionComment').value = '';
-                
-                // Afficher ou masquer les boutons selon le statut
-                const approveBtn = document.getElementById('approveBtn');
-                const rejectBtn = document.getElementById('rejectBtn');
-                if (data.status === 'En attente') {
-                    approveBtn.style.display = 'inline-flex';
-                    rejectBtn.style.display = 'inline-flex';
-                } else {
-                    approveBtn.style.display = 'none';
-                    rejectBtn.style.display = 'none';
-                }
+            const data = demandes[requestId];
+            if (!data) return;
+
+            document.getElementById('detailEmployee').textContent = data.employee;
+            document.getElementById('detailPosition').textContent = data.position;
+            document.getElementById('detailDepartment').textContent = data.department;
+            document.getElementById('detailEmail').textContent = data.email;
+            document.getElementById('detailType').textContent = data.type;
+            const statusBadge = document.getElementById('detailStatus');
+            statusBadge.textContent = data.status;
+            statusBadge.className = 'badge ' + (data.status.toLowerCase().includes('attente') ? 'badge-pending' : data.status.toLowerCase().includes('appr') ? 'badge-approved' : 'badge-rejected');
+
+            document.getElementById('detailStartDate').textContent = data.startDate;
+            document.getElementById('detailEndDate').textContent = data.endDate;
+            document.getElementById('detailDuration').textContent = data.duration;
+            document.getElementById('detailRequestDate').textContent = data.requestDate;
+            document.getElementById('detailReason').value = data.reason || '—';
+
+            document.getElementById('detailCurrentBalance').textContent = (data.user_solde !== '') ? data.user_solde + ' jours' : '—';
+            // estimate after balance if possible
+            const daysMatch = data.duration.match(/\d+/);
+            const days = daysMatch ? parseInt(daysMatch[0], 10) : 0;
+            if (data.user_solde !== '') {
+                const after = parseFloat(data.user_solde) - days;
+                document.getElementById('detailAfterBalance').textContent = (after >= 0 ? after : after) + ' jours';
+            } else {
+                document.getElementById('detailAfterBalance').textContent = '—';
             }
-            
+
+            document.getElementById('commentSection').style.display = 'none';
+            document.getElementById('decisionComment').value = '';
+
+            // buttons
+            const approveBtn = document.getElementById('approveBtn');
+            const rejectBtn = document.getElementById('rejectBtn');
+            if (data.status.toLowerCase().includes('attente') || data.status.toLowerCase().includes('pending')) {
+                approveBtn.style.display = 'inline-flex';
+                rejectBtn.style.display = 'inline-flex';
+            } else {
+                approveBtn.style.display = 'none';
+                rejectBtn.style.display = 'none';
+            }
+
             document.getElementById('requestDetailsModal').classList.add('active');
         }
 
-        // Fonction pour fermer le modal des détails
         function closeRequestDetailsModal() {
             document.getElementById('requestDetailsModal').classList.remove('active');
             document.getElementById('commentSection').style.display = 'none';
@@ -695,21 +603,19 @@
             currentAction = null;
         }
 
-        // Fonction pour afficher la section commentaire
         function showCommentSection(action) {
             currentAction = action;
             const commentSection = document.getElementById('commentSection');
             const commentField = document.getElementById('decisionComment');
-            
+
             commentSection.style.display = 'block';
             commentField.focus();
-            
-            // Changer les boutons
+
             const approveBtn = document.getElementById('approveBtn');
             const rejectBtn = document.getElementById('rejectBtn');
-            
+
             if (action === 'approve') {
-                approveBtn.textContent = 'Confirmer l\'approbation';
+                approveBtn.textContent = "Confirmer l'approbation";
                 approveBtn.onclick = function() { confirmDecision('approve'); };
                 rejectBtn.style.display = 'none';
             } else {
@@ -719,143 +625,130 @@
             }
         }
 
-        // Fonction pour confirmer la décision
-        function confirmDecision(action) {
+        // AJAX update to backend (update_status.php)
+        async function sendUpdate(demandeId, action, comment='') {
+            try {
+                const res = await fetch('../../backend/update_solde.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ demande_id: demandeId, action, comment })
+                });
+                const json = await res.json();
+                return json;
+            } catch (err) {
+                console.error(err);
+                return { success: false, error: err.message };
+            }
+        }
+
+        async function confirmDecision(action) {
             const comment = document.getElementById('decisionComment').value.trim();
-            
-            if (comment === '') {
-                showNotification('error', 'Erreur', 'Veuillez ajouter un commentaire pour justifier votre décision.');
+            if (action === 'reject' && comment.length === 0) {
+                showNotification('error', 'Erreur', 'Veuillez ajouter un commentaire pour justifier le refus.');
                 return;
             }
-            
-            const data = requestsData[currentRequestId];
-            if (action === 'approve') {
-                showNotification('success', 'Demande approuvée', `La demande de ${data.employee} a été approuvée avec succès.`);
+
+            if (!currentRequestId) return;
+            showNotification('warning', 'Traitement...', 'Veuillez patienter...');
+            const result = await sendUpdate(currentRequestId, action, comment);
+
+            if (result.success) {
+                showNotification('success', action === 'approve' ? 'Demand approuvée' : 'Demande refusée', result.message || '');
+                // تحديث الواجهة محلياً: تغيير الـbadge و إخفاء الأزرار
+                const row = document.querySelector('tr[data-id="'+currentRequestId+'"]');
+                if (row) {
+                    const badge = row.querySelector('.badge');
+                    if (badge) {
+                        badge.textContent = (action === 'approve') ? 'Approuvée' : 'Refusée';
+                        badge.className = 'badge ' + (action === 'approve' ? 'badge-approved' : 'badge-rejected');
+                    }
+                    // hide action buttons
+                    row.querySelectorAll('.btn-approve, .btn-reject').forEach(b => b.remove());
+                }
+                // remove card in "en attente" section if present
+                document.querySelectorAll('.btn-approve[data-id="'+currentRequestId+'"], .btn-reject[data-id="'+currentRequestId+'"]').forEach(b => b.remove());
+                closeRequestDetailsModal();
             } else {
-                showNotification('error', 'Demande refusée', `La demande de ${data.employee} a été refusée.`);
+                showNotification('error', 'Erreur', result.error || 'Erreur serveur');
             }
-            
-            closeRequestDetailsModal();
-            
-            // Mettre à jour l'interface (simulation)
-            setTimeout(() => {
-                location.reload();
-            }, 2000);
         }
 
-        // Fonction pour approuver directement depuis la liste
-        function approveRequest(requestId) {
-            if (confirm('Êtes-vous sûr de vouloir approuver cette demande ?')) {
-                const data = requestsData[requestId];
-                if (data) {
-                    showNotification('success', 'Demande approuvée', `La demande de ${data.employee} a été approuvée avec succès.`);
-                    setTimeout(() => {
-                        location.reload();
-                    }, 2000);
+        // direct approve from card or table (without modal comment)
+        document.addEventListener('click', async function(e) {
+            if (e.target.matches('.btn-approve') || e.target.closest('.btn-approve')) {
+                const btn = e.target.closest('.btn-approve');
+                const id = btn.getAttribute('data-id');
+                if (!confirm('Êtes-vous sûr de vouloir approuver cette demande ?')) return;
+                showNotification('warning','Traitement','Envoi de la décision...');
+                const result = await sendUpdate(id, 'approve', '');
+                if (result.success) {
+                    showNotification('success','Approuvée','Demande approuvée');
+                    windows.locale.href="Validation-des-Demandes.php";
+                    // update UI
+                    const row = document.querySelector('tr[data-id="'+id+'"]');
+                    if (row) {
+                        const badge = row.querySelector('.badge');
+                        if (badge) { badge.textContent = 'Approuvée'; badge.className = 'badge badge-approved'; }
+                        row.querySelectorAll('.btn-approve, .btn-reject').forEach(b => b.remove());
+                    }
+                    // remove card buttons
+                    document.querySelectorAll('.btn-approve[data-id="'+id+'"], .btn-reject[data-id="'+id+'"]').forEach(b => b.remove());
+                } else {
+                    showNotification('error','Erreur', result.error || 'Impossible de mettre à jour');
                 }
             }
-        }
 
-        // Fonction pour refuser directement depuis la liste
-        function rejectRequest(requestId) {
-            currentRequestId = requestId;
-            openRequestDetails(requestId);
-            setTimeout(() => {
-                showCommentSection('reject');
-            }, 300);
-        }
+            if (e.target.matches('.btn-reject') || e.target.closest('.btn-reject')) {
+                const btn = e.target.closest('.btn-reject');
+                const id = btn.getAttribute('data-id');
+                // open modal then show comment section
+                openRequestDetails(id);
+                setTimeout(()=> {
+                    showCommentSection('reject');
+                }, 250);
+            }
+        });
 
-        // Fonction de recherche dans le tableau
+        // search filter
         document.getElementById('searchRequest').addEventListener('input', function(e) {
-            const searchTerm = e.target.value.toLowerCase();
-            const rows = document.querySelectorAll('tbody tr');
-            
-            rows.forEach(row => {
-                const text = row.textContent.toLowerCase();
-                row.style.display = text.includes(searchTerm) ? '' : 'none';
+            const term = e.target.value.toLowerCase();
+            document.querySelectorAll('#demandeTable tbody tr').forEach(r => {
+                r.style.display = r.innerText.toLowerCase().includes(term) ? '' : 'none';
             });
         });
 
-        // Fonction de filtrage par statut
         document.getElementById('filterStatus').addEventListener('change', function(e) {
-            const filterValue = e.target.value.toLowerCase();
-            const rows = document.querySelectorAll('tbody tr');
-            
-            rows.forEach(row => {
-                if (filterValue === '') {
-                    row.style.display = '';
-                } else {
-                    const statusCell = row.querySelector('.badge');
-                    if (statusCell) {
-                        const statusText = statusCell.textContent.toLowerCase();
-                        if ((filterValue === 'pending' && statusText.includes('attente')) ||
-                            (filterValue === 'approved' && statusText.includes('approuvée')) ||
-                            (filterValue === 'rejected' && statusText.includes('refusée'))) {
-                            row.style.display = '';
-                        } else {
-                            row.style.display = 'none';
-                        }
-                    }
-                }
+            const val = e.target.value.toLowerCase();
+            document.querySelectorAll('#demandeTable tbody tr').forEach(r=>{
+                if (!val) { r.style.display=''; return; }
+                const st = (r.getAttribute('data-status') || '').toLowerCase();
+                r.style.display = st.includes(val) ? '' : 'none';
             });
         });
 
-        // Fonction de filtrage par type
-        document.getElementById('filterType').addEventListener('change', function(e) {
-            const filterValue = e.target.value.toLowerCase();
-            const rows = document.querySelectorAll('tbody tr');
-            
-            rows.forEach(row => {
-                if (filterValue === '') {
-                    row.style.display = '';
-                } else {
-                    const typeCell = row.cells[1];
-                    if (typeCell) {
-                        const typeText = typeCell.textContent.toLowerCase();
-                        row.style.display = typeText.includes(filterValue) ? '' : 'none';
-                    }
-                }
-            });
-        });
-
-        // Fermer les modals en cliquant à l'extérieur
+        // close modal when click outside
         window.addEventListener('click', function(e) {
-            if (e.target.classList.contains('modal')) {
+            if (e.target.classList && e.target.classList.contains('modal')) {
                 e.target.classList.remove('active');
-                currentRequestId = null;
-                currentAction = null;
             }
         });
 
-        // Tri des tableaux
+        // table sorting (kept simple from original)
         document.querySelectorAll('th').forEach((header, index) => {
             header.addEventListener('click', function() {
                 const table = this.closest('table');
                 const tbody = table.querySelector('tbody');
                 const rows = Array.from(tbody.querySelectorAll('tr'));
-                
                 const isAscending = this.classList.contains('sort-asc');
-                
-                // Retirer les classes de tri de tous les headers
-                table.querySelectorAll('th').forEach(th => {
-                    th.classList.remove('sort-asc', 'sort-desc');
-                });
-                
-                // Ajouter la classe appropriée
+                table.querySelectorAll('th').forEach(th => th.classList.remove('sort-asc','sort-desc'));
                 this.classList.add(isAscending ? 'sort-desc' : 'sort-asc');
-                
-                rows.sort((a, b) => {
-                    const aValue = a.cells[index].textContent.trim();
-                    const bValue = b.cells[index].textContent.trim();
-                    
-                    if (isAscending) {
-                        return bValue.localeCompare(aValue, 'fr', { numeric: true });
-                    } else {
-                        return aValue.localeCompare(bValue, 'fr', { numeric: true });
-                    }
+
+                rows.sort((a,b) => {
+                    const aValue = (a.cells[index] && a.cells[index].textContent.trim()) || '';
+                    const bValue = (b.cells[index] && b.cells[index].textContent.trim()) || '';
+                    return isAscending ? bValue.localeCompare(aValue, 'fr', {numeric:true}) : aValue.localeCompare(bValue, 'fr', {numeric:true});
                 });
-                
-                rows.forEach(row => tbody.appendChild(row));
+                rows.forEach(r => tbody.appendChild(r));
             });
         });
     </script>

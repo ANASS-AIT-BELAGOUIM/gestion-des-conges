@@ -9,6 +9,10 @@ require("../../backend/connection.php");
 $collection = $db->users;
 $id = new ObjectId($_SESSION['_id']);
 $findeOne = $collection->findOne(['_id'=>$id]);
+if($findeOne['type_salaire']!='rh'){
+    header("location:../login.php");
+    exit;
+}
 $cursor = $db->Demande->find(["user_id" => $id]);
 $finde = iterator_to_array($cursor);
 // verifie demande en attend
@@ -298,16 +302,25 @@ function viewDetails(demande) {
         <div class="detail-row"><span class="detail-label">Date fin:</span><span class="detail-value">${demande.endDate}</span></div>
         <div class="detail-row"><span class="detail-label">Durée:</span><span class="detail-value">${demande.validDays}</span></div>
         <div class="detail-row"><span class="detail-label">Statut:</span><span class="detail-value">${demande.status}</span></div>
-        <div style="display:flex; justify-content:flex-end; gap:1rem; margin-top:2rem;">
-            <button onclick='editRequest(${JSON.stringify(demande).replace(/'/g,"\\'")})' style="background:#27ae60; color:white; border:none; padding:0.7rem 1.2rem; border-radius:6px; cursor:pointer; font-weight:600;">
+
+        ${demande.status.toLowerCase() === "en attente"
+            ? `
+            <div style="display:flex; justify-content:flex-end; gap:1rem; margin-top:2rem;">
+                <button onclick='editRequest(${JSON.stringify(demande).replace(/'/g, "\\'")})' 
+                style="background:#27ae60; color:white; border:none; padding:0.7rem 1.2rem; border-radius:6px; cursor:pointer; font-weight:600;">
                 <i class="fas fa-edit" style="margin-right:5px;"></i> Modifier
-            </button>
-            <button onclick='deleteRequest("${demande._id.$oid}")' style="background:#e74c3c; color:white; border:none; padding:0.7rem 1.2rem; border-radius:6px; cursor:pointer; font-weight:600;">
+                </button>
+                <button onclick='deleteRequest("${demande._id.$oid}")' 
+                style="background:#e74c3c; color:white; border:none; padding:0.7rem 1.2rem; border-radius:6px; cursor:pointer; font-weight:600;">
                 <i class="fas fa-trash-alt" style="margin-right:5px;"></i> Supprimer
-            </button>
-        </div>
-    `;
-    modal.classList.add('active');
+                </button>
+            </div>
+            `
+            : ""
+        }
+        `;
+        modal.classList.add('active');
+
 }
 
 function closeModal() {
