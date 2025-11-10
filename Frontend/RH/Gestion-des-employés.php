@@ -124,7 +124,7 @@ $recentUsers = iterator_to_array($recentUsers);
             </nav>
             <div class="logout-section">
                 <nav>
-                    <a href="index.html">
+                    <a href="../../backend/logout.php">
                         <i class="fas fa-sign-out-alt"></i>
                         Déconnexion
                     </a>

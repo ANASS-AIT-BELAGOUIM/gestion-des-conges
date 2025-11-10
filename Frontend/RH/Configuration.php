@@ -1,5 +1,25 @@
+<?php
+session_start();
+
+// منع الوصول إلا للمستخدمين مسجلين
+if (!isset($_SESSION["_id"])) {
+    header("Location: ../login.php"); // عدل المسار حسب مكان الصفحة
+    exit();
+}
+$msg = '';
+if(isset($_GET['msg'])) {
+    $msg = htmlspecialchars($_GET['msg']);
+}
+
+// منع الكاش باش متقدرش ترجع للصفحة بعد logout
+header("Cache-Control: no-cache, no-store, must-revalidate");
+header("Pragma: no-cache");
+header("Expires: 0");
+?>
+
 <!DOCTYPE html>
 <html lang="fr">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -7,7 +27,128 @@
     <link rel="icon" href="../../image/ofppt-logo.png" type="image/png">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="css/Configuration.css">
+    <style>
+        /* MODAL */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 8px;
+            padding: 2rem;
+            max-width: 600px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: slideDown 0.3s;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-50px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid #ddd;
+        }
+
+        .modal-header h3 {
+            color: #2c3e50;
+            font-size: 1.5rem;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #7f8c8d;
+        }
+
+        .close-btn:hover {
+            color: #e74c3c;
+        }
+
+        .form-group {
+            margin-bottom: 1.2rem;
+        }
+
+        .form-group label {
+            font-weight: 600;
+            color: #2c3e50;
+            display: block;
+            margin-bottom: 0.5rem;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 0.7rem;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+            font-size: 1rem;
+        }
+
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .btn {
+            padding: 0.7rem 1.2rem;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .btn-primary {
+            background-color: #3498db;
+            color: white;
+        }
+
+        .btn-secondary {
+            background-color: #95a5a6;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #2980b9;
+        }
+
+        .btn-secondary:hover {
+            background-color: #7f8c8d;
+        }
+    </style>
 </head>
+
 <body>
     <!-- HEADER -->
     <header class="header">
@@ -45,11 +186,11 @@
                     <i class="fas fa-chart-line"></i>
                     Tableau de bord
                 </a>
-                <a href="Gestion-des-employés.html">
+                <a href="Gestion-des-employés.php">
                     <i class="fas fa-users"></i>
                     Gestion des employés
                 </a>
-                <a href="Validation-des-demandes.html">
+                <a href="Validation-des-demandes.php">
                     <i class="fas fa-clipboard-list"></i>
                     Validation de demande
                 </a>
@@ -57,19 +198,20 @@
                     <i class="fa-solid fa-plus"></i>
                     Nouvelle demande
                 </a>
-                <a href="Configuration.html" class="active">
+                <a href="Configuration.php" class="active">
                     <i class="fas fa-cog"></i>
                     Configuration
                 </a>
             </nav>
             <div class="logout-section">
                 <nav>
-                    <a href="index.html">
+                    <a href="../../backend/logout.php">
                         <i class="fas fa-sign-out-alt"></i>
                         Déconnexion
                     </a>
                 </nav>
             </div>
+
         </aside>
 
         <!-- MAIN CONTENT -->
@@ -108,11 +250,89 @@
                         <h3 style="color: var(--primary-color);">
                             <i class="fas fa-calendar-alt"></i> Jours Fériés 2025
                         </h3>
-                        <button class="button-nouvelle" onclick="openHolidayModal()">
-                            <i class="fas fa-plus"></i>
-                            Ajouter un jour férié
-                        </button>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                        <button id="openModalBtn" class="btn btn-primary"> Ajouter un jour férié</button>
+                    </div><!-- زر باش يفتح المودال -->
+
+
+                    <!-- MODAL -->
+                    <div id="holidayModal" class="modal">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h3>Ajouter un jour férié</h3>
+                                <button class="close-btn" id="closeModalBtn">&times;</button>
+                            </div>
+
+                            <form action="../../backend/add_special_day.php" method="POST" class="holiday-form">
+                                <div class="form-group">
+                                    <label for="titre">Titre</label>
+                                    <input
+                                        type="text"
+                                        name="titre"
+                                        id="titre"
+                                        class="form-control"
+                                        placeholder="Exemple: Jour de l'Indépendance"
+                                        required>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="description">Description</label>
+                                    <textarea
+                                        name="description"
+                                        id="description"
+                                        class="form-control"
+                                        placeholder="Exemple: Journée nationale pour célébrer l'indépendance"
+                                        required></textarea>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="date">Date</label>
+                                    <input
+                                        type="date"
+                                        name="date"
+                                        id="date"
+                                        class="form-control"
+                                        required>
+                                </div>
+
+                                <div class="modal-footer">
+                                    <button type="submit" class="btn btn-primary">Ajouter</button>
+
+                                    <button type="button" id="cancelBtn" class="btn btn-secondary">Annuler</button>
+
+                                </div>
+                            </form>
+                        </div>
                     </div>
+
+
+
+
+
+
+
+
+
+
 
                     <div id="holidaysList">
                         <div class="list-item">
@@ -355,6 +575,10 @@
         </main>
     </div>
     <script>
+        var msg = "<?php echo $msg; ?>";
+        if (msg) {
+            showNotification('success', 'Succès', msg);
+        }
         // Toggle sidebar for mobile
         function toggleSidebar() {
             document.getElementById('sidebar').classList.toggle('active');
@@ -400,10 +624,39 @@
                 notification.classList.remove('active');
             }, 3000);
         }
-        // Open holiday modal
-        function openHolidayModal() {
-            document.getElementById('detailsModal').classList.add('active');
-        }           
+        const openBtn = document.getElementById('openModalBtn');
+        const closeBtn = document.getElementById('closeModalBtn');
+        const modal = document.getElementById('holidayModal');
+
+        // فتح المودال
+        openBtn.addEventListener('click', () => {
+            modal.classList.add('active');
+        });
+
+        // إغلاق المودال
+        closeBtn.addEventListener('click', () => {
+            modal.classList.remove('active');
+        });
+
+        // إغلاق المودال إذا ضغط خارج المحتوى
+        window.addEventListener('click', (e) => {
+            if (e.target === modal) modal.classList.remove('active');
+        });
+        // put this inside your DOMContentLoaded block (or after elements exist)
+        document.addEventListener("DOMContentLoaded", function() {
+            const modal = document.getElementById('holidayModal');
+            const cancelBtn = document.getElementById('cancelBtn');
+            const holidayForm = document.querySelector('.holiday-form'); // or use form id
+
+            cancelBtn.addEventListener('click', () => {
+                // optional: reset the form fields
+                if (holidayForm) holidayForm.reset();
+
+                // close the modal
+                modal.classList.remove('active');
+            });
+        });
     </script>
 </body>
+
 </html>

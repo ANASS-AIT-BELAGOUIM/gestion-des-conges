@@ -68,7 +68,7 @@
             </nav>
             <div class="logout-section">
                 <nav>
-                    <a href="index.php">
+                    <a href="../../backend/logout.php">
                         <i class="fas fa-sign-out-alt"></i>
                         Déconnexion
                     </a>

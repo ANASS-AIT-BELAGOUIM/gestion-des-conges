@@ -157,7 +157,7 @@ if($todayDay == $lastDay) {
         </nav>
 
         <div class="logout-section">
-            <nav><a href="#" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Déconnexion</a></nav>
+            <nav><a href="../backend/logout.php" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Déconnexion</a></nav>
         </div>
     </aside>
 

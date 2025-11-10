@@ -81,7 +81,7 @@ foreach ($demandes as $demande) {
             <a href="Historique.php" class="active"><i class="fas fa-history"></i> Historique</a>
         </nav>
         <div class="logout-section">
-            <nav><a href="index.php"><i class="fas fa-sign-out-alt"></i> Déconnexion</a></nav>
+            <nav><a href="../../backend/logout.php"><i class="fas fa-sign-out-alt"></i> Déconnexion</a></nav>
         </div>
     </aside>
 
