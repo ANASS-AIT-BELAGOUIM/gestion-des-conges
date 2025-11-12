@@ -298,7 +298,7 @@
             const solde = parseInt(solde_text);
             
             // Show notification
-            if(validDays>solde){
+            if(validDays>solde || validDays == 0 ){
                 alert('Solde insuffisant !');
                 return;
             }

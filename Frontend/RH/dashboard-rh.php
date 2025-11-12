@@ -27,7 +27,7 @@ $todayMonth = date("Y-m");  // YYYY-MM
 $todayDay = date("j");       // nhar dyal chhar, 1..31
 
 // Ghir ila nhar akhir dyal chhar
-$lastDay = date("t"); // "t" kat3tik nhar akhir dyal chhar courant
+$lastDay = date("t"); // "t" kat3tik nhar akhir dyal chhar 
 
 if($todayDay == $lastDay) {
     // Parcourir tous les employés

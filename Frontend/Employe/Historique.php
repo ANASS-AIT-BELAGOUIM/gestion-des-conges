@@ -186,7 +186,7 @@ function displayTable(data){
             <td>${d.type}</td>
             <td>${d.startDate}</td>
             <td>${d.endDate}</td>
-            <td>${d.validDays} jours</td>
+            <td>${d.validDays} </td>
             <td><span class="badge badge-${d.status}">${d.status.charAt(0).toUpperCase()+d.status.slice(1)}</span></td>
             <td><button class="btn btn-sm btn-primary" onclick="viewDetails('${d._id.$oid}')"><i class="fas fa-eye"></i> Détails</button></td>
         </tr>`;
