@@ -7,7 +7,7 @@ if (!isset($_SESSION["_id"])) {
     exit();
 }
 $msg = '';
-if(isset($_GET['msg'])) {
+if (isset($_GET['msg'])) {
     $msg = htmlspecialchars($_GET['msg']);
 }
 
@@ -332,247 +332,179 @@ header("Expires: 0");
 
 
 
-
-
                     <div id="holidaysList">
-                        <div class="list-item">
+                        <div class="list-item" data-id="1">
                             <div class="list-item-info">
                                 <div class="list-item-icon holiday">
                                     <i class="fas fa-calendar-day"></i>
                                 </div>
                                 <div>
-                                    <strong style="color: var(--primary-color);">Jour de l'An</strong>
-                                    <p style="color: #7f8c8d; font-size: 0.85rem; margin-top: 0.2rem;">01 janvier 2025</p>
+                                    <strong class="holiday-title" style="color: var(--primary-color);">Jour de l'An</strong>
+                                    <p class="holiday-date" style="color: #7f8c8d; font-size: 0.85rem; margin-top: 0.2rem;">2025-01-01</p>
+                                    <span class="holiday-desc" style="display:none;">Nouvel An</span>
                                 </div>
                             </div>
                             <div class="list-item-actions">
                                 <button class="btn btn-sm btn-primary" onclick="editHoliday(1)" title="Modifier">
                                     <i class="fas fa-edit"></i>
                                 </button>
-                                <button class="btn btn-sm btn-danger" onclick="deleteHoliday(1)" title="Supprimer">
-                                    <i class="fas fa-trash"></i>
-                                </button>
-                            </div>
-                        </div>
-
-                        <div class="list-item">
-                            <div class="list-item-info">
-                                <div class="list-item-icon holiday">
-                                    <i class="fas fa-calendar-day"></i>
-                                </div>
-                                <div>
-                                    <strong style="color: var(--primary-color);">Fête du Travail</strong>
-                                    <p style="color: #7f8c8d; font-size: 0.85rem; margin-top: 0.2rem;">01 mai 2025</p>
-                                </div>
-                            </div>
-                            <div class="list-item-actions">
-                                <button class="btn btn-sm btn-primary" onclick="editHoliday(2)" title="Modifier">
-                                    <i class="fas fa-edit"></i>
-                                </button>
-                                <button class="btn btn-sm btn-danger" onclick="deleteHoliday(2)" title="Supprimer">
-                                    <i class="fas fa-trash"></i>
-                                </button>
-                            </div>
-                        </div>
-
-                        <div class="list-item">
-                            <div class="list-item-info">
-                                <div class="list-item-icon holiday">
-                                    <i class="fas fa-calendar-day"></i>
-                                </div>
-                                <div>
-                                    <strong style="color: var(--primary-color);">Fête Nationale</strong>
-                                    <p style="color: #7f8c8d; font-size: 0.85rem; margin-top: 0.2rem;">14 juillet 2025</p>
-                                </div>
-                            </div>
-                            <div class="list-item-actions">
-                                <button class="btn btn-sm btn-primary" onclick="editHoliday(3)" title="Modifier">
-                                    <i class="fas fa-edit"></i>
-                                </button>
-                                <button class="btn btn-sm btn-danger" onclick="deleteHoliday(3)" title="Supprimer">
-                                    <i class="fas fa-trash"></i>
-                                </button>
-                            </div>
-                        </div>
-
-                        <div class="list-item">
-                            <div class="list-item-info">
-                                <div class="list-item-icon holiday">
-                                    <i class="fas fa-calendar-day"></i>
-                                </div>
-                                <div>
-                                    <strong style="color: var(--primary-color);">Assomption</strong>
-                                    <p style="color: #7f8c8d; font-size: 0.85rem; margin-top: 0.2rem;">15 août 2025</p>
-                                </div>
-                            </div>
-                            <div class="list-item-actions">
-                                <button class="btn btn-sm btn-primary" onclick="editHoliday(4)" title="Modifier">
-                                    <i class="fas fa-edit"></i>
-                                </button>
-                                <button class="btn btn-sm btn-danger" onclick="deleteHoliday(4)" title="Supprimer">
-                                    <i class="fas fa-trash"></i>
-                                </button>
-                            </div>
-                        </div>
-
-                        <div class="list-item">
-                            <div class="list-item-info">
-                                <div class="list-item-icon holiday">
-                                    <i class="fas fa-calendar-day"></i>
-                                </div>
-                                <div>
-                                    <strong style="color: var(--primary-color);">Toussaint</strong>
-                                    <p style="color: #7f8c8d; font-size: 0.85rem; margin-top: 0.2rem;">01 novembre 2025</p>
-                                </div>
-                            </div>
-                            <div class="list-item-actions">
-                                <button class="btn btn-sm btn-primary" onclick="editHoliday(5)" title="Modifier">
-                                    <i class="fas fa-edit"></i>
-                                </button>
-                                <button class="btn btn-sm btn-danger" onclick="deleteHoliday(5)" title="Supprimer">
-                                    <i class="fas fa-trash"></i>
-                                </button>
-                            </div>
-                        </div>
-
-                        <div class="list-item">
-                            <div class="list-item-info">
-                                <div class="list-item-icon holiday">
-                                    <i class="fas fa-calendar-day"></i>
-                                </div>
-                                <div>
-                                    <strong style="color: var(--primary-color);">Noël</strong>
-                                    <p style="color: #7f8c8d; font-size: 0.85rem; margin-top: 0.2rem;">25 décembre 2025</p>
-                                </div>
-                            </div>
-                            <div class="list-item-actions">
-                                <button class="btn btn-sm btn-primary" onclick="editHoliday(6)" title="Modifier">
-                                    <i class="fas fa-edit"></i>
-                                </button>
-                                <button class="btn btn-sm btn-danger" onclick="deleteHoliday(6)" title="Supprimer">
+                                <button class="btn btn-sm btn-secondary" onclick="deleteHoliday(1)" title="Supprimer">
                                     <i class="fas fa-trash"></i>
                                 </button>
                             </div>
                         </div>
                     </div>
+
+                    <!-- MODAL EDIT -->
+                    <div id="editHolidayModal" class="modal">
+                        <div class="modal-content">
+                            <button class="close-btn" id="closeEditModal">&times;</button>
+                            <h3>Modifier un jour férié</h3>
+                            <form id="editHolidayForm">
+                                <input type="hidden" id="editHolidayId" name="id">
+                                <div class="form-group">
+                                    <label>Titre</label>
+                                    <input type="text" id="editTitre" name="titre" class="form-control" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Description</label>
+                                    <textarea id="editDescription" name="description" class="form-control" required></textarea>
+                                </div>
+                                <div class="form-group">
+                                    <label>Date</label>
+                                    <input type="date" id="editDate" name="date" class="form-control" required>
+                                </div>
+                                <div style="text-align:right;">
+                                    <button type="submit" class="btn btn-primary">Enregistrer</button>
+                                    <button type="button" id="cancelEditBtn" class="btn btn-secondary">Annuler</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+
+
+
+
+
                 </div>
             </div>
+    </div>
 
-            <!-- TAB 2: TYPES DE CONGÉS -->
-            <div id="leave-types-tab" class="tab-content">
-                <div class="card">
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
-                        <h3 style="color: var(--primary-color);">
-                            <i class="fas fa-list-ul"></i> Types de Congés
-                        </h3>
-                        <button class="button-nouvelle" onclick="openLeaveTypeModal()">
-                            <i class="fas fa-plus"></i>
-                            Ajouter un type
+    <!-- TAB 2: TYPES DE CONGÉS -->
+    <div id="leave-types-tab" class="tab-content">
+        <div class="card">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                <h3 style="color: var(--primary-color);">
+                    <i class="fas fa-list-ul"></i> Types de Congés
+                </h3>
+                <button class="button-nouvelle" onclick="openLeaveTypeModal()">
+                    <i class="fas fa-plus"></i>
+                    Ajouter un type
+                </button>
+            </div>
+
+            <div id="leaveTypesList">
+                <div class="list-item">
+                    <div class="list-item-info">
+                        <div class="list-item-icon leave-type">
+                            <i class="fas fa-umbrella-beach"></i>
+                        </div>
+                        <div>
+                            <strong style="color: var(--primary-color);">Congé Annuel</strong>
+                            <p style="color: #7f8c8d; font-size: 0.85rem; margin-top: 0.2rem;">Congé payé standard - 25 jours par an</p>
+                        </div>
+                    </div>
+                    <div class="list-item-actions">
+                        <button class="btn btn-sm btn-primary" onclick="editLeaveType(1)" title="Modifier">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="btn btn-sm btn-danger" onclick="deleteLeaveType(1)" title="Supprimer">
+                            <i class="fas fa-trash"></i>
                         </button>
                     </div>
-
-                    <div id="leaveTypesList">
-                        <div class="list-item">
-                            <div class="list-item-info">
-                                <div class="list-item-icon leave-type">
-                                    <i class="fas fa-umbrella-beach"></i>
-                                </div>
-                                <div>
-                                    <strong style="color: var(--primary-color);">Congé Annuel</strong>
-                                    <p style="color: #7f8c8d; font-size: 0.85rem; margin-top: 0.2rem;">Congé payé standard - 25 jours par an</p>
-                                </div>
-                            </div>
-                            <div class="list-item-actions">
-                                <button class="btn btn-sm btn-primary" onclick="editLeaveType(1)" title="Modifier">
-                                    <i class="fas fa-edit"></i>
-                                </button>
-                                <button class="btn btn-sm btn-danger" onclick="deleteLeaveType(1)" title="Supprimer">
-                                    <i class="fas fa-trash"></i>
-                                </button>
-                            </div>
+                </div>
+                <div class="list-item">
+                    <div class="list-item-info">
+                        <div class="list-item-icon leave-type">
+                            <i class="fas fa-briefcase-medical"></i>
                         </div>
-                        <div class="list-item">
-                            <div class="list-item-info">
-                                <div class="list-item-icon leave-type">
-                                    <i class="fas fa-briefcase-medical"></i>
-                                </div>
-                                <div>
-                                    <strong style="color: var(--primary-color);">Congé Maladie</strong>
-                                    <p style="color: #7f8c8d; font-size: 0.85rem; margin-top: 0.2rem;">Avec certificat médical obligatoire</p>
-                                </div>
-                            </div>
-                            <div class="list-item-actions">
-                                <button class="btn btn-sm btn-primary" onclick="editLeaveType(2)" title="Modifier">
-                                    <i class="fas fa-edit"></i>
-                                </button>
-                                <button class="btn btn-sm btn-danger" onclick="deleteLeaveType(2)" title="Supprimer">
-                                    <i class="fas fa-trash"></i>
-                                </button>
-                            </div>
+                        <div>
+                            <strong style="color: var(--primary-color);">Congé Maladie</strong>
+                            <p style="color: #7f8c8d; font-size: 0.85rem; margin-top: 0.2rem;">Avec certificat médical obligatoire</p>
                         </div>
-                        <div class="list-item">
-                            <div class="list-item-info">
-                                <div class="list-item-icon leave-type">
-                                    <i class="fas fa-baby"></i>
-                                </div>
-                                <div>
-                                    <strong style="color: var(--primary-color);">Congé Maternité/Paternité</strong>
-                                    <p style="color: #7f8c8d; font-size: 0.85rem; margin-top: 0.2rem;">Selon la législation en vigueur</p>
-                                </div>
-                            </div>
-                            <div class="list-item-actions">
-                                <button class="btn btn-sm btn-primary" onclick="editLeaveType(3)" title="Modifier">
-                                    <i class="fas fa-edit"></i>
-                                </button>
-                                <button class="btn btn-sm btn-danger" onclick="deleteLeaveType(3)" title="Supprimer">
-                                    <i class="fas fa-trash"></i>
-                                </button>
-                            </div>
+                    </div>
+                    <div class="list-item-actions">
+                        <button class="btn btn-sm btn-primary" onclick="editLeaveType(2)" title="Modifier">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="btn btn-sm btn-danger" onclick="deleteLeaveType(2)" title="Supprimer">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="list-item">
+                    <div class="list-item-info">
+                        <div class="list-item-icon leave-type">
+                            <i class="fas fa-baby"></i>
                         </div>
+                        <div>
+                            <strong style="color: var(--primary-color);">Congé Maternité/Paternité</strong>
+                            <p style="color: #7f8c8d; font-size: 0.85rem; margin-top: 0.2rem;">Selon la législation en vigueur</p>
+                        </div>
+                    </div>
+                    <div class="list-item-actions">
+                        <button class="btn btn-sm btn-primary" onclick="editLeaveType(3)" title="Modifier">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="btn btn-sm btn-danger" onclick="deleteLeaveType(3)" title="Supprimer">
+                            <i class="fas fa-trash"></i>
+                        </button>
                     </div>
                 </div>
             </div>
-            <!-- TAB 3: PARAMÈTRES -->
-            <div id="settings-tab" class="tab-content">
-                <div class="card">
-                    <h3 style="color: var(--primary-color); margin-bottom: 1.5rem;">
-                        <i class="fas fa-sliders-h"></i> Paramètres du Système
-                    </h3>
+        </div>
+    </div>
+    <!-- TAB 3: PARAMÈTRES -->
+    <div id="settings-tab" class="tab-content">
+        <div class="card">
+            <h3 style="color: var(--primary-color); margin-bottom: 1.5rem;">
+                <i class="fas fa-sliders-h"></i> Paramètres du Système
+            </h3>
 
-                    <div class="settings-item">
-                        <div class="settings-info">
-                            <h4>Durée maximale des congés</h4>
-                            <p>Définissez la durée maximale (en jours) pour les demandes de congés.</p>
-                        </div>
-                        <input type="number" id="maxLeaveDuration" value="30" min="1" style="width: 80px; padding: 0.5rem; border: 1px solid var(--border-color); border-radius: 5px;">
-                    </div>
-                    <div class="settings-item">
-                        <div class="settings-info">
-                            <h4>Notification par e-mail</h4>
-                            <p>Activer ou désactiver les notifications par e-mail pour les demandes de congés.</p>
-                        </div>
-                        <label class="switch">
-                            <input type="checkbox" id="emailNotifications" checked>
-                            <span class="slider"></span>
-                        </label>
-                    </div>
-                    <div class="settings-item">
-                        <div class="settings-info">
-                            <h4>Politique de validation</h4>
-                            <p>Choisissez si les demandes de congés nécessitent une validation manuelle ou automatique.</p>
-                        </div>
-                        <select id="validationPolicy" style="padding: 0.5rem; border: 1px solid var(--border-color); border-radius: 5px;">
-                            <option value="manual" selected>Validation Manuelle</option>
-                            <option value="automatic">Validation Automatique</option>
-                        </select>
-                    </div>
-                    <div class="modal-footer" style="margin-top: 2rem;">
-                        <button class="btn btn-secondary" onclick="resetSettings()">Réinitialiser</button>
-                        <button class="btn btn-success" onclick="saveSettings()">Enregistrer les modifications</button>
-                    </div>
+            <div class="settings-item">
+                <div class="settings-info">
+                    <h4>Durée maximale des congés</h4>
+                    <p>Définissez la durée maximale (en jours) pour les demandes de congés.</p>
                 </div>
+                <input type="number" id="maxLeaveDuration" value="30" min="1" style="width: 80px; padding: 0.5rem; border: 1px solid var(--border-color); border-radius: 5px;">
             </div>
-        </main>
+            <div class="settings-item">
+                <div class="settings-info">
+                    <h4>Notification par e-mail</h4>
+                    <p>Activer ou désactiver les notifications par e-mail pour les demandes de congés.</p>
+                </div>
+                <label class="switch">
+                    <input type="checkbox" id="emailNotifications" checked>
+                    <span class="slider"></span>
+                </label>
+            </div>
+            <div class="settings-item">
+                <div class="settings-info">
+                    <h4>Politique de validation</h4>
+                    <p>Choisissez si les demandes de congés nécessitent une validation manuelle ou automatique.</p>
+                </div>
+                <select id="validationPolicy" style="padding: 0.5rem; border: 1px solid var(--border-color); border-radius: 5px;">
+                    <option value="manual" selected>Validation Manuelle</option>
+                    <option value="automatic">Validation Automatique</option>
+                </select>
+            </div>
+            <div class="modal-footer" style="margin-top: 2rem;">
+                <button class="btn btn-secondary" onclick="resetSettings()">Réinitialiser</button>
+                <button class="btn btn-success" onclick="saveSettings()">Enregistrer les modifications</button>
+            </div>
+        </div>
+    </div>
+    </main>
     </div>
     <script>
         var msg = "<?php echo $msg; ?>";
@@ -655,7 +587,76 @@ header("Expires: 0");
                 // close the modal
                 modal.classList.remove('active');
             });
+        }); // DELETE
+        function deleteHoliday(id) {
+            if (confirm("Voulez-vous vraiment supprimer ce jour férié?")) {
+                fetch('../../backend/delete_holiday.php?id=' + id)
+                    .then(res => res.text())
+                    .then(msg => {
+                        if (msg.trim() === "success") {
+                            const item = document.querySelector('#holidaysList .list-item[data-id="' + id + '"]');
+                            if (item) item.remove();
+                            alert("Jour férié supprimé!");
+                        } else {
+                            alert("Erreur: " + msg);
+                        }
+                    });
+            }
+        }
+
+        // EDIT
+        function editHoliday(id) {
+            const item = document.querySelector('#holidaysList .list-item[data-id="' + id + '"]');
+            const titre = item.querySelector('.holiday-title').innerText;
+            const description = item.querySelector('.holiday-desc').innerText;
+            const date = item.querySelector('.holiday-date').innerText;
+
+            document.getElementById('editHolidayId').value = id;
+            document.getElementById('editTitre').value = titre;
+            document.getElementById('editDescription').value = description;
+            document.getElementById('editDate').value = date;
+
+            document.getElementById('editHolidayModal').classList.add('active');
+        }
+
+        // Submit Edit Form
+        document.getElementById('editHolidayForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const formData = new FormData(this);
+
+            fetch('../../backend/edit_holiday.php', {
+                    method: 'POST',
+                    body: formData
+                })
+                .then(res => res.text())
+                .then(msg => {
+                    if (msg.trim() === "success") {
+                        const id = formData.get('id');
+                        const item = document.querySelector('#holidaysList .list-item[data-id="' + id + '"]');
+                        item.querySelector('.holiday-title').innerText = formData.get('titre');
+                        item.querySelector('.holiday-desc').innerText = formData.get('description');
+                        item.querySelector('.holiday-date').innerText = formData.get('date');
+                        document.getElementById('editHolidayModal').classList.remove('active');
+                        alert("Jour férié modifié!");
+                    } else {
+                        alert("Erreur: " + msg);
+                    }
+                });
         });
+        document.addEventListener("DOMContentLoaded", function() {
+    // زر الإغلاق
+    const closeBtn = document.getElementById('closeEditModal');
+    const cancelBtn = document.getElementById('cancelEditBtn');
+    const modal = document.getElementById('editHolidayModal');
+    const form = document.getElementById('editHolidayForm');
+
+    if(closeBtn) closeBtn.addEventListener('click', ()=> modal.classList.remove('active'));
+    if(cancelBtn) cancelBtn.addEventListener('click', ()=>{
+        if(form) form.reset(); // إعادة تعيين الفورم
+        modal.classList.remove('active'); // إغلاق المودال
+    });
+});
+
     </script>
 </body>
 
