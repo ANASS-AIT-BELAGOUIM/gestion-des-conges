@@ -24,27 +24,44 @@ foreach ($finde as $demande) {
     }
 }
 $todayMonth = date("Y-m");  // YYYY-MM
-$todayDay = date("j");       // nhar dyal chhar, 1..31
+$todayDay   = date("j");     // nhar dyal chhar
+$lastDay    = date("t");     // nhar akhir dyal chhar
 
-// Ghir ila nhar akhir dyal chhar
-$lastDay = date("t"); // "t" kat3tik nhar akhir dyal chhar 
+if ($todayDay == $lastDay) {
 
-if($todayDay == $lastDay) {
-    // Parcourir tous les employés
     $allUsers = $collection->find();
-    foreach($allUsers as $user) {
-        if(!isset($user['date_debut']) || $user['date_debut'] !== $todayMonth) {
-            // Ajouter 1.5 jours
-            $newBalance = $user['solde'] + 1.5;
 
-            // Mettre à jour user
+    foreach ($allUsers as $user) {
+
+        // Vérifier واش زدنا ليه هاد الشهر
+        if (!isset($user['date_maj']) || $user['date_maj'] !== $todayMonth) {
+
+            // 1) حساب سنوات الخدمة من date_debut
+            if (isset($user['date_debut'])) {
+                $years = (new DateTime($user['date_debut']))->diff(new DateTime())->y;
+            } else {
+                $years = 0;
+            }
+
+            // 2) كل 5 سنوات → +1.5 jours
+            $cycles = floor($years / 5);
+            $bonus  = $cycles * 1.5;
+
+            // 3) solde الجديد
+            $newBalance = $user['solde'] + $bonus;
+
+            // 4) تحديث solde فقط، وكتسجّل غير date_maj
             $collection->updateOne(
                 ['_id' => $user['_id']],
-                ['$set' => ['solde' => $newBalance, 'date_debut' => $todayMonth]]
+                ['$set' => [
+                    'solde'   => $newBalance,
+                    'date_maj' => $todayMonth  // هادي باش مانزيدوش ليه مرّة أخرى فهد الشهر
+                ]]
             );
         }
     }
 }
+
 ?>
 <!DOCTYPE html>
 <html lang="fr">
