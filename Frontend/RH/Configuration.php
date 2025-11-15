@@ -7,7 +7,7 @@ if (!isset($_SESSION["_id"])) {
     exit();
 }
 $msg = '';
-if(isset($_GET['msg'])) {
+if (isset($_GET['msg'])) {
     $msg = htmlspecialchars($_GET['msg']);
 }
 
@@ -146,6 +146,23 @@ header("Expires: 0");
         .btn-secondary:hover {
             background-color: #7f8c8d;
         }
+        /* Center the modal vertically and horizontally */
+#editHolidayModal .modal-dialog {
+    position: fixed;                /* Fix it in the viewport */
+    top: 50%;                       /* Center vertically */
+    left: 50%;                      /* Center horizontally */
+    transform: translate(-50%, -50%); /* True center */
+    margin: 0;                      /* Remove default Bootstrap margin */
+    max-width: 600px;               /* Optional width limit */
+    width: 90%;                     /* Responsive width */
+}
+
+/* Make modal content scrollable if it’s too tall */
+#editHolidayModal .modal-content {
+    max-height: 80vh;               /* 80% of viewport height */
+    overflow-y: auto;               /* Scroll if content exceeds viewport */
+}
+
     </style>
 </head>
 
@@ -329,11 +346,6 @@ header("Expires: 0");
 
 
 
-
-
-
-
-
                     <div id="holidaysList">
                         <div class="list-item">
                             <div class="list-item-info">
@@ -354,109 +366,14 @@ header("Expires: 0");
                                 </button>
                             </div>
                         </div>
-
-                        <div class="list-item">
-                            <div class="list-item-info">
-                                <div class="list-item-icon holiday">
-                                    <i class="fas fa-calendar-day"></i>
-                                </div>
-                                <div>
-                                    <strong style="color: var(--primary-color);">Fête du Travail</strong>
-                                    <p style="color: #7f8c8d; font-size: 0.85rem; margin-top: 0.2rem;">01 mai 2025</p>
-                                </div>
-                            </div>
-                            <div class="list-item-actions">
-                                <button class="btn btn-sm btn-primary" onclick="editHoliday(2)" title="Modifier">
-                                    <i class="fas fa-edit"></i>
-                                </button>
-                                <button class="btn btn-sm btn-danger" onclick="deleteHoliday(2)" title="Supprimer">
-                                    <i class="fas fa-trash"></i>
-                                </button>
-                            </div>
-                        </div>
-
-                        <div class="list-item">
-                            <div class="list-item-info">
-                                <div class="list-item-icon holiday">
-                                    <i class="fas fa-calendar-day"></i>
-                                </div>
-                                <div>
-                                    <strong style="color: var(--primary-color);">Fête Nationale</strong>
-                                    <p style="color: #7f8c8d; font-size: 0.85rem; margin-top: 0.2rem;">14 juillet 2025</p>
-                                </div>
-                            </div>
-                            <div class="list-item-actions">
-                                <button class="btn btn-sm btn-primary" onclick="editHoliday(3)" title="Modifier">
-                                    <i class="fas fa-edit"></i>
-                                </button>
-                                <button class="btn btn-sm btn-danger" onclick="deleteHoliday(3)" title="Supprimer">
-                                    <i class="fas fa-trash"></i>
-                                </button>
-                            </div>
-                        </div>
-
-                        <div class="list-item">
-                            <div class="list-item-info">
-                                <div class="list-item-icon holiday">
-                                    <i class="fas fa-calendar-day"></i>
-                                </div>
-                                <div>
-                                    <strong style="color: var(--primary-color);">Assomption</strong>
-                                    <p style="color: #7f8c8d; font-size: 0.85rem; margin-top: 0.2rem;">15 août 2025</p>
-                                </div>
-                            </div>
-                            <div class="list-item-actions">
-                                <button class="btn btn-sm btn-primary" onclick="editHoliday(4)" title="Modifier">
-                                    <i class="fas fa-edit"></i>
-                                </button>
-                                <button class="btn btn-sm btn-danger" onclick="deleteHoliday(4)" title="Supprimer">
-                                    <i class="fas fa-trash"></i>
-                                </button>
-                            </div>
-                        </div>
-
-                        <div class="list-item">
-                            <div class="list-item-info">
-                                <div class="list-item-icon holiday">
-                                    <i class="fas fa-calendar-day"></i>
-                                </div>
-                                <div>
-                                    <strong style="color: var(--primary-color);">Toussaint</strong>
-                                    <p style="color: #7f8c8d; font-size: 0.85rem; margin-top: 0.2rem;">01 novembre 2025</p>
-                                </div>
-                            </div>
-                            <div class="list-item-actions">
-                                <button class="btn btn-sm btn-primary" onclick="editHoliday(5)" title="Modifier">
-                                    <i class="fas fa-edit"></i>
-                                </button>
-                                <button class="btn btn-sm btn-danger" onclick="deleteHoliday(5)" title="Supprimer">
-                                    <i class="fas fa-trash"></i>
-                                </button>
-                            </div>
-                        </div>
-
-                        <div class="list-item">
-                            <div class="list-item-info">
-                                <div class="list-item-icon holiday">
-                                    <i class="fas fa-calendar-day"></i>
-                                </div>
-                                <div>
-                                    <strong style="color: var(--primary-color);">Noël</strong>
-                                    <p style="color: #7f8c8d; font-size: 0.85rem; margin-top: 0.2rem;">25 décembre 2025</p>
-                                </div>
-                            </div>
-                            <div class="list-item-actions">
-                                <button class="btn btn-sm btn-primary" onclick="editHoliday(6)" title="Modifier">
-                                    <i class="fas fa-edit"></i>
-                                </button>
-                                <button class="btn btn-sm btn-danger" onclick="deleteHoliday(6)" title="Supprimer">
-                                    <i class="fas fa-trash"></i>
-                                </button>
-                            </div>
-                        </div>
                     </div>
                 </div>
             </div>
+
+
+
+
+
 
             <!-- TAB 2: TYPES DE CONGÉS -->
             <div id="leave-types-tab" class="tab-content">
@@ -574,6 +491,56 @@ header("Expires: 0");
             </div>
         </main>
     </div>
+    
+
+<!-- Edit Holiday Modal -->
+<div class="modal fade" id="editHolidayModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered"> <!-- vertically centered -->
+    <div class="modal-content">
+
+      <!-- Modal Header -->
+      <div class="modal-header border-bottom-0">
+        <h5 class="modal-title fw-bold">Modifier un jour férié</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="modal-body">
+        <form id="editHolidayForm">
+
+          <input type="hidden" id="edit_id">
+
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Titre</label>
+            <input type="text" class="form-control" id="edit_titre" placeholder="Entrez le titre">
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Description</label>
+            <textarea class="form-control" id="edit_description" placeholder="Entrez la description"></textarea>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Date</label>
+            <input type="date" class="form-control" id="edit_date">
+          </div>
+
+        </form>
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="modal-footer border-top-0">
+        <button type="button" class="btn btn-primary" onclick="updateHoliday()">Enregistrer</button>
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
     <script>
         var msg = "<?php echo $msg; ?>";
         if (msg) {
@@ -656,6 +623,113 @@ header("Expires: 0");
                 modal.classList.remove('active');
             });
         });
+
+
+
+function loadHolidays() {
+    fetch("../../backend/get_holidayss.php")
+        .then(res => res.json())
+        .then(data => {
+            let container = document.getElementById("holidaysList");
+            container.innerHTML = "";
+
+            data.forEach(holidays => {
+
+                const dateObj = new Date(holidays.date);
+                const options = { day: '2-digit', month: 'long', year: 'numeric' };
+                const formattedDate = dateObj.toLocaleDateString('fr-FR', options);
+
+                container.innerHTML += `
+                    <div class="list-item">
+                        <div class="list-item-info">
+                            <div class="list-item-icon holiday">
+                                <i class="fas fa-calendar-day"></i>
+                            </div>
+                            <div>
+                                <strong style="color: var(--primary-color);">
+                                    ${holidays.titre}
+                                </strong>
+                                <p style="color: #7f8c8d; font-size: 0.85rem; margin-top: 0.2rem;">
+                                    ${formattedDate}
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- 🔥 أزرار التعديل والحذف بنفس الستايل الأصلي -->
+                        <div class="list-item-actions">
+                            <button class="btn btn-sm btn-primary" onclick="editHoliday('${holidays._id}')" title="Modifier">
+                                <i class="fas fa-edit"></i>
+                            </button>
+
+                            <button class="btn btn-sm btn-danger" onclick="deleteHoliday('${holidays._id}')" title="Supprimer">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            });
+        })
+        .catch(err => console.error("Error loading holidays:", err));
+}
+
+loadHolidays();
+
+function editHoliday(id) {
+    fetch("../../backend/get_one_holiday.php?id=" + id)
+        .then(res => res.json())
+        .then(data => {
+            if (data.error) {
+                alert("Error: " + data.error);
+                return;
+            }
+
+            document.getElementById("edit_id").value = data.id;
+document.getElementById("edit_titre").value = data.titre; // matches MongoDB
+document.getElementById("edit_description").value = data.description;
+document.getElementById("edit_date").value = data.date;
+
+
+            let modal = new bootstrap.Modal(document.getElementById("editHolidayModal"));
+            modal.show();
+        })
+        .catch(err => console.error("Fetch error:", err));
+}
+
+
+
+
+
+
+function deleteHoliday(id) {
+    // Confirm delete
+    if (confirm("Are you sure you want to delete this holiday?")) {
+        window.location.href = "../../backend/delete_holiday.php?id=" + id;
+    }
+}
+function updateHoliday() {
+    let formData = new FormData();
+    formData.append("id", document.getElementById("edit_id").value);
+    formData.append("titre", document.getElementById("edit_titre").value); // matches HTML & MongoDB
+    formData.append("description", document.getElementById("edit_description").value);
+    formData.append("date", document.getElementById("edit_date").value);
+
+    fetch("../../backend/update_holiday.php", {
+        method: "POST",
+        body: formData
+    })
+    .then(res => res.text())
+    .then(msg => {
+        if (msg === "OK") {
+            alert("Holiday updated!");
+            location.reload();
+        } else {
+            alert("Update failed: " + msg);
+        }
+    });
+}
+
+
+
     </script>
 </body>
 
