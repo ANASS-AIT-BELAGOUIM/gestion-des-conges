@@ -1,14 +1,15 @@
-<?php 
-    require("connection.php");
-    $collection = $db->holidays;
-    $cursor = $collection->find([], ['projection' => ['date' => 1, '_id' => 0]]);
-    $dates = [];
+<?php
+require("connection.php");
+
+header("Content-Type: application/json");
+
+$cursor = $db->holidays->find([]);
+$holidays = [];
+
 foreach ($cursor as $doc) {
-    $dates[] = $doc->date->toDateTime()->format('Y-m-d');
+    $date = $doc['date']; // "2025-01-11"
+    $daysCount = isset($doc['daysCount']) ? (int)$doc['daysCount'] : 1;
+    $holidays[$date] = $daysCount;
 }
 
-// api 
-header('Content-Type: application/json');
-echo json_encode($dates);
-
-?>
+echo json_encode($holidays, JSON_PRETTY_PRINT);
