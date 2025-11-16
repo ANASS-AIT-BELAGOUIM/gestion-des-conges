@@ -88,6 +88,8 @@ if ($action === 'approve' || $action === 'approuver') {
             }
         } catch (Exception $e) {
             // ignore error on user id conversion
+            echo json_encode(['success' => false, 'message' => 'Demande refusée']);
+
         }
     }
 }
