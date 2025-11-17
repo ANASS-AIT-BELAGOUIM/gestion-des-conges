@@ -17,7 +17,8 @@ if(isset($_POST['email']) and isset($_POST['password'])){
             header('location:../Frontend/RH/dashboard-rh.php');
         }
     }else{
-        echo "erore";
+        $Error = "password or email not correct";
+        header('location:../Frontend/login.php?Error='.$Error);
     }
 }else{
     header("location:../index.php");
