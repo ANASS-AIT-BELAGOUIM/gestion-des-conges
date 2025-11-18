@@ -18,7 +18,7 @@ if (!$input || !isset($input['demande_id']) || !isset($input['action'])) {
 
 $demandeId = $input['demande_id'];
 $action = $input['action']; // 'approve' / 'reject'
-$comment = isset($input['comment']) ? trim($input['comment']) : '';
+$comment = isset($input['comment']) ? $input['comment'] : '';
 
 // validation basique id
 try {
