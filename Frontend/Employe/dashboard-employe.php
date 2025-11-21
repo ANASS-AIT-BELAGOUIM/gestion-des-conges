@@ -211,7 +211,6 @@ if($todayDay == $lastDay) {
     </main>
 </div>
 
-<!-- MODAL DÉTAILS -->
 <div class="modal" id="detailsModal">
     <div class="modal-content">
         <div class="modal-header">
@@ -224,17 +223,14 @@ if($todayDay == $lastDay) {
 </div>
 
 <script>
-// --- Sidebar toggle ---
 function toggleSidebar() {
     document.getElementById('sidebar').classList.toggle('active');
 }
 
-// --- بيانات الطلبات من PHP ---
 var data = <?php echo json_encode($finde); ?>;
 const tbody = document.getElementById('recentRequestsBody');
 tbody.innerHTML = '';
 
-// --- عرض الطلبات في الجدول ---
 data.forEach(demande => {
     tbody.innerHTML += `
         <tr>
@@ -251,7 +247,17 @@ data.forEach(demande => {
     `;
 });
 
-// --- Modal تفاصيل الطلب ---
+function downloadRequest(demande) {
+    const user = <?php echo json_encode($findeOne); ?>;
+    const destinataire = {
+        nom: "Monsieur le Directeur", 
+        adresse: "Adresse du destinataire", 
+        ville: "Ville"
+    }; 
+    downloadLeaveLetter(demande, user, destinataire);
+}
+
+
 function viewDetails(demande) {
     const modal = document.getElementById('detailsModal');
     const body = document.getElementById('modalBody');
@@ -268,6 +274,10 @@ function viewDetails(demande) {
             </button>
             <button onclick='deleteRequest("${demande._id.$oid}")' style="background:#e74c3c; color:white; border:none; padding:0.7rem 1.2rem; border-radius:6px; cursor:pointer; font-weight:600;">
                 <i class="fas fa-trash-alt" style="margin-right:5px;"></i> Supprimer
+            </button>
+            <button onclick='downloadRequest(${JSON.stringify(demande).replace(/'/g,"\\'")})' 
+                style="background:#2980b9; color:white; border:none; padding:0.7rem 1.2rem; border-radius:6px; cursor:pointer; font-weight:600;">
+                <i class="fas fa-download" style="margin-right:5px;"></i> Download
             </button>
         </div>
     `;
@@ -347,6 +357,7 @@ function editRequest(demande) {
             </div>
         </form>
     `;
+            
 
     modal.classList.add('active');
 
@@ -413,6 +424,121 @@ function editRequest(demande) {
         .catch(err => console.error(err));
     });
 }
+
+function downloadLeaveLetter(demande, user) {
+
+    const today = new Date().toLocaleDateString('fr-FR', {
+    weekday: 'long',
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric'
+}).replace(/^\w/, c => c.toUpperCase());
+
+    const director = {
+        name: "Mme Samira El Idrissi",
+        title: "Directrice Générale"
+    };
+
+    const content = `
+    <html>
+    <head>
+        <meta charset="UTF-8">
+        <title>Demande de congé</title>
+
+        <style>
+            /* Page setup */
+            @page {
+                size: A4;
+                margin: 20mm;
+            }
+
+            html, body {
+                margin: 0;
+                font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+                font-size: 12pt;
+                color: #111;
+                background: white;
+            }
+
+            .sheet {
+                width: 210mm;
+                min-height: 297mm;
+                margin: 10mm auto;
+                padding: 12mm 16mm;
+                background: white;
+                box-shadow: 0 0 0.5cm rgba(0,0,0,0.15);
+                box-sizing: border-box;
+            }
+
+            @media print {
+                body { background: none; }
+                .sheet { 
+                    box-shadow: none;
+                    margin: 0;
+                    padding: 0;
+                }
+                .no-print { display: none !important; }
+            }
+        </style>
+    </head>
+
+    <body>
+<div class="sheet">
+
+    <div style="text-align:right; margin-bottom:20px;">
+        <div class="meta">${today}</div>
+    </div><br>
+
+    <div class="info-grid">
+        <div class="row"><span class="label"></span> ${user.nom} ${user.prenom}</div>
+        <div class="row"><span class="label"></span> ${user.adresse || 'N/A'}</div>
+        <div class="row"><span class="label"></span> ${user.email}</div>
+    </div><br><br>
+
+    <div style="text-align:right;">
+        <p>${director.title} ${director.name},</p>
+    </div><br><br>
+
+    <div>
+        <p><strong>Objet : Demande de congé</strong></p>
+    </div><br>
+
+    <div class="content">
+        <p>
+            Par la présente, j’ai l’honneur de vous soumettre une demande de congé 
+            de type <strong>${demande.type}</strong> pour la période allant du
+            <strong>${demande.startDate}</strong> au 
+            <strong>${demande.endDate}</strong>, soit une durée totale de
+            <strong>${demande.validDays}</strong>.
+        </p>
+
+        <p>
+            Je vous saurais gré de bien vouloir examiner ma demande et de me communiquer
+            la décision de la direction dans les meilleurs délais.
+        </p>
+
+        <p>
+            Je reste à votre entière disposition pour toute information complémentaire 
+            ou échange supplémentaire concernant cette requête.
+        </p><br><br>
+    </div>
+
+    <div style="text-align:right;" class="signature">
+        <p><strong>${user.nom} ${user.prenom}</strong></p>
+    </div>
+</div>
+
+    </body>
+    </html>
+    `;
+
+    const blob = new Blob([content], { type: "text/html" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `demande_conge_${demande._id}.html`;
+    a.click();
+}
+
 
 </script>
 
