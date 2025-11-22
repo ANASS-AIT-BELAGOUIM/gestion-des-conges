@@ -425,122 +425,75 @@ function editRequest(demande) {
     });
 }
 
-function downloadLeaveLetter(demande, user) {
+function downloadRequest(demande) {
+    const user = <?php echo json_encode([
+        'nom' => $findeOne['nom'] ?? '',
+        'prenom' => $findeOne['prenom'] ?? '',
+        'adresse' => $findeOne['adresse'] ?? 'N/A',
+        'email' => $findeOne['email'] ?? ''
+    ]); ?>;
 
-    const today = new Date().toLocaleDateString('fr-FR', {
-    weekday: 'long',
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric'
-}).replace(/^\w/, c => c.toUpperCase());
+    // إنشاء عنصر مؤقت يحتوي على كامل محتوى الطلب
+    const content = document.createElement('div');
+    content.innerHTML = `
+        <div style="text-align:right; margin-bottom:20px;">
+            <div class="meta">${new Date().toLocaleDateString('fr-FR')}</div>
+        </div><br>
 
-    const director = {
-        name: "Mme Samira El Idrissi",
-        title: "Directrice Générale"
-    };
+        <div class="info-grid">
+            <div class="row"><span class="label"></span> ${user.nom} ${user.prenom}</div>
+            <div class="row"><span class="label"></span> ${user.adresse}</div>
+            <div class="row"><span class="label"></span> ${user.email}</div>
+        </div><br><br>
 
-    const content = `
-    <html>
-    <head>
-        <meta charset="UTF-8">
-        <title>Demande de congé</title>
+        <div style="text-align:right;">
+            <p>Directrice Générale Mme Samira El Idrissi</p>
+        </div><br><br>
 
-        <style>
-            /* Page setup */
-            @page {
-                size: A4;
-                margin: 20mm;
-            }
+        <div>
+            <p><strong>Objet : Demande de congé</strong></p>
+        </div><br>
 
-            html, body {
-                margin: 0;
-                font-family: "Segoe UI", Tahoma, Arial, sans-serif;
-                font-size: 12pt;
-                color: #111;
-                background: white;
-            }
+        <div class="content">
+            <p>
+                Par la présente, j’ai l’honneur de vous soumettre une demande de congé 
+                de type <strong>${demande.type}</strong> pour la période allant du
+                <strong>${demande.startDate}</strong> au 
+                <strong>${demande.endDate}</strong>, soit une durée totale de
+                <strong>${demande.validDays}</strong>.
+            </p>
 
-            .sheet {
-                width: 210mm;
-                min-height: 297mm;
-                margin: 10mm auto;
-                padding: 12mm 16mm;
-                background: white;
-                box-shadow: 0 0 0.5cm rgba(0,0,0,0.15);
-                box-sizing: border-box;
-            }
+            <p>
+                Je vous saurais gré de bien vouloir examiner ma demande et de me communiquer
+                la décision de la direction dans les meilleurs délais.
+            </p>
 
-            @media print {
-                body { background: none; }
-                .sheet { 
-                    box-shadow: none;
-                    margin: 0;
-                    padding: 0;
-                }
-                .no-print { display: none !important; }
-            }
-        </style>
-    </head>
+            <p>
+                Je reste à votre entière disposition pour toute information complémentaire 
+                ou échange supplémentaire concernant cette requête.
+            </p><br><br>
+        </div>
 
-    <body>
-<div class="sheet">
-
-    <div style="text-align:right; margin-bottom:20px;">
-        <div class="meta">${today}</div>
-    </div><br>
-
-    <div class="info-grid">
-        <div class="row"><span class="label"></span> ${user.nom} ${user.prenom}</div>
-        <div class="row"><span class="label"></span> ${user.adresse || 'N/A'}</div>
-        <div class="row"><span class="label"></span> ${user.email}</div>
-    </div><br><br>
-
-    <div style="text-align:right;">
-        <p>${director.title} ${director.name},</p>
-    </div><br><br>
-
-    <div>
-        <p><strong>Objet : Demande de congé</strong></p>
-    </div><br>
-
-    <div class="content">
-        <p>
-            Par la présente, j’ai l’honneur de vous soumettre une demande de congé 
-            de type <strong>${demande.type}</strong> pour la période allant du
-            <strong>${demande.startDate}</strong> au 
-            <strong>${demande.endDate}</strong>, soit une durée totale de
-            <strong>${demande.validDays}</strong>.
-        </p>
-
-        <p>
-            Je vous saurais gré de bien vouloir examiner ma demande et de me communiquer
-            la décision de la direction dans les meilleurs délais.
-        </p>
-
-        <p>
-            Je reste à votre entière disposition pour toute information complémentaire 
-            ou échange supplémentaire concernant cette requête.
-        </p><br><br>
-    </div>
-
-    <div style="text-align:right;" class="signature">
-        <p><strong>${user.nom} ${user.prenom}</strong></p>
-    </div>
-</div>
-
-    </body>
-    </html>
+        <div style="text-align:right;" class="signature">
+            <p><strong>${user.nom} ${user.prenom}</strong></p>
+        </div>
     `;
 
-    const blob = new Blob([content], { type: "text/html" });
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = `demande_conge_${demande._id}.html`;
-    a.click();
+    // توليد PDF
+    html2pdf().from(content).set({
+        margin: 10,
+        // اسم الملف بدون ID، فقط اسم المستخدم + تاريخ اليوم
+        filename: `demande_conge_${user.nom}_${user.prenom}_${new Date().toISOString().slice(0,10)}.pdf`,
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: { scale: 2 },
+        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+    }).save();
 }
 
 
+
 </script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 
 
 </body>
