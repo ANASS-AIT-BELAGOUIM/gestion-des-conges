@@ -198,7 +198,7 @@
                             Pièce justificative
                         </label>
                         <div class="file-upload">
-                            <input type="file" id="attachment" name="attachment" accept=".pdf,.jpg,.jpeg,.png">
+                            <input type="file" id="attachment" name="justificatif" accept=".pdf,.jpg,.jpeg,.png">
                             <label for="attachment" class="file-upload-label">
                                 <i class="fas fa-cloud-upload-alt"></i>
                                 <div class="file-upload-text">
