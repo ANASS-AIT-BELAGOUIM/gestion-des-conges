@@ -320,12 +320,12 @@ foreach ($finde_rh as $d) {
                             <button class="btn btn-primary btn-sm" onclick="openRequestDetails('<?php echo $row['_id']; ?>')">
                                 <i class="fas fa-eye"></i> Détails
                             </button>
-                            <button class="btn btn-success btn-sm btn-approve" data-id="<?php echo $row['_id']; ?>">
+                            <!-- <button class="btn btn-success btn-sm btn-approve" data-id="<?php echo $row['_id']; ?>">
                                 <i class="fas fa-check"></i> Approuver
                             </button>
                             <button class="btn btn-danger btn-sm btn-reject" data-id="<?php echo $row['_id']; ?>">
                                 <i class="fas fa-times"></i> Refuser
-                            </button>
+                            </button> -->
                         </div>
                     </div>
                 <?php endforeach; ?>
@@ -785,7 +785,8 @@ foreach ($finde_rh as $d) {
                 }
                 // remove card in "en attente" section if present
                 document.querySelectorAll('.btn-approve[data-id="' + currentRequestId + '"], .btn-reject[data-id="' + currentRequestId + '"]').forEach(b => b.remove());
-                closeRequestDetailsModal();
+                // closeRequestDetailsModal();
+                window.location.reload();
             } else {
                 showNotification('error', 'Erreur', result.error || 'Erreur serveur');
             }

@@ -345,12 +345,12 @@ if ($todayDay == $lastDay) {
         ` : ''}
         <div class="detail-row"><span class="detail-label">Statut:</span><span class="detail-value">${demande.status}</span></div>
         <div style="display:flex; justify-content:flex-end; gap:1rem; margin-top:2rem;">
-            <button onclick='editRequest(${JSON.stringify(demande).replace(/'/g,"\\'")})' style="background:#27ae60; color:white; border:none; padding:0.7rem 1.2rem; border-radius:6px; cursor:pointer; font-weight:600;">
+        ${demande.status=='en attente'?`<button onclick='editRequest(${JSON.stringify(demande).replace(/'/g,"\\'")})' style="background:#27ae60; color:white; border:none; padding:0.7rem 1.2rem; border-radius:6px; cursor:pointer; font-weight:600;">
                 <i class="fas fa-edit" style="margin-right:5px;"></i> Modifier
             </button>
             <button onclick='deleteRequest("${demande._id.$oid}")' style="background:#e74c3c; color:white; border:none; padding:0.7rem 1.2rem; border-radius:6px; cursor:pointer; font-weight:600;">
                 <i class="fas fa-trash-alt" style="margin-right:5px;"></i> Supprimer
-            </button>
+            </button>`:''}
             <button onclick='downloadRequest(${JSON.stringify(demande).replace(/'/g,"\\'")})' 
                 style="background:#2980b9; color:white; border:none; padding:0.7rem 1.2rem; border-radius:6px; cursor:pointer; font-weight:600;">
                 <i class="fas fa-download" style="margin-right:5px;"></i> Download
