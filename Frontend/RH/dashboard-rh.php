@@ -24,27 +24,44 @@ foreach ($finde as $demande) {
     }
 }
 $todayMonth = date("Y-m");  // YYYY-MM
-$todayDay = date("j");       // nhar dyal chhar, 1..31
+$todayDay   = date("j");     // nhar dyal chhar
+$lastDay    = date("t");     // nhar akhir dyal chhar
 
-// Ghir ila nhar akhir dyal chhar
-$lastDay = date("t"); // "t" kat3tik nhar akhir dyal chhar 
+if ($todayDay == $lastDay) {
 
-if($todayDay == $lastDay) {
-    // Parcourir tous les employés
     $allUsers = $collection->find();
-    foreach($allUsers as $user) {
-        if(!isset($user['date_debut']) || $user['date_debut'] !== $todayMonth) {
-            // Ajouter 1.5 jours
-            $newBalance = $user['solde'] + 1.5;
 
-            // Mettre à jour user
+    foreach ($allUsers as $user) {
+
+        // Vérifier واش زدنا ليه هاد الشهر
+        if (!isset($user['date_maj']) || $user['date_maj'] !== $todayMonth) {
+
+            // 1) حساب سنوات الخدمة من date_debut
+            if (isset($user['date_debut'])) {
+                $years = (new DateTime($user['date_debut']))->diff(new DateTime())->y;
+            } else {
+                $years = 0;
+            }
+
+            // 2) كل 5 سنوات → +1.5 jours
+            $cycles = floor($years / 5);
+            $bonus  = $cycles * 1.5;
+
+            // 3) solde الجديد
+            $newBalance = $user['solde'] + $bonus;
+
+            // 4) تحديث solde فقط، وكتسجّل غير date_maj
             $collection->updateOne(
                 ['_id' => $user['_id']],
-                ['$set' => ['solde' => $newBalance, 'date_debut' => $todayMonth]]
+                ['$set' => [
+                    'solde'   => $newBalance,
+                    'date_maj' => $todayMonth  // هادي باش مانزيدوش ليه مرّة أخرى فهد الشهر
+                ]]
             );
         }
     }
 }
+
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -263,6 +280,15 @@ if($todayDay == $lastDay) {
         
     </div>
 </div>
+
+<div id="downloadMessage" style="display:none; margin-top:1rem; padding:1rem; background:#dff0d8; color:#3c763d; border-radius:5px;">
+    تم تحميل الـ PDF بنجاح!
+    <button onclick="closeModal()" 
+        style="margin-left:1rem; padding:0.5rem 1rem; background:#2980b9; color:white; border:none; border-radius:5px; cursor:pointer;">
+        الرجوع للوحة التحكم
+    </button>
+</div>
+
 <script>
 // --- Sidebar toggle ---
 function toggleSidebar() {
@@ -314,6 +340,11 @@ function viewDetails(demande) {
                 style="background:#e74c3c; color:white; border:none; padding:0.7rem 1.2rem; border-radius:6px; cursor:pointer; font-weight:600;">
                 <i class="fas fa-trash-alt" style="margin-right:5px;"></i> Supprimer
                 </button>
+                <button onclick='downloadRequest(${JSON.stringify(demande).replace(/'/g,"\\'")})' 
+                    style="background:#2980b9; color:white; border:none; padding:0.7rem 1.2rem; border-radius:6px; cursor:pointer; font-weight:600;">
+                    <i class="fas fa-download" style="margin-right:5px;"></i> Download
+                </button>
+
             </div>
             `
             : ""
@@ -463,7 +494,80 @@ function editRequest(demande) {
     });
 }
 
-</script>
 
+
+
+function downloadRequest(demande) {
+    const user = <?php echo json_encode([
+        'nom' => $findeOne['nom'] ?? '',
+        'prenom' => $findeOne['prenom'] ?? '',
+        'adresse' => $findeOne['adresse'] ?? 'N/A',
+        'email' => $findeOne['email'] ?? ''
+    ]); ?>;
+
+    // إنشاء عنصر مؤقت يحتوي على كامل محتوى الطلب
+    const content = document.createElement('div');
+    content.innerHTML = `
+        <div style="text-align:right; margin-bottom:20px;">
+            <div class="meta">${new Date().toLocaleDateString('fr-FR')}</div>
+        </div><br>
+
+        <div class="info-grid">
+            <div class="row"><span class="label"></span> ${user.nom} ${user.prenom}</div>
+            <div class="row"><span class="label"></span> ${user.adresse}</div>
+            <div class="row"><span class="label"></span> ${user.email}</div>
+        </div><br><br>
+
+        <div style="text-align:right;">
+            <p>Directrice Générale Mme Samira El Idrissi</p>
+        </div><br><br>
+
+        <div>
+            <p><strong>Objet : Demande de congé</strong></p>
+        </div><br>
+
+        <div class="content">
+            <p>
+                Par la présente, j’ai l’honneur de vous soumettre une demande de congé 
+                de type <strong>${demande.type}</strong> pour la période allant du
+                <strong>${demande.startDate}</strong> au 
+                <strong>${demande.endDate}</strong>, soit une durée totale de
+                <strong>${demande.validDays}</strong>.
+            </p>
+
+            <p>
+                Je vous saurais gré de bien vouloir examiner ma demande et de me communiquer
+                la décision de la direction dans les meilleurs délais.
+            </p>
+
+            <p>
+                Je reste à votre entière disposition pour toute information complémentaire 
+                ou échange supplémentaire concernant cette requête.
+            </p><br><br>
+        </div>
+
+        <div style="text-align:right;" class="signature">
+            <p><strong>${user.nom} ${user.prenom}</strong></p>
+        </div>
+    `;
+
+    // توليد PDF
+    html2pdf().from(content).set({
+        margin: 10,
+        // اسم الملف بدون ID، فقط اسم المستخدم + تاريخ اليوم
+        filename: `demande_conge_${user.nom}_${user.prenom}_${new Date().toISOString().slice(0,10)}.pdf`,
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: { scale: 2 },
+        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+    }).save();
+}
+
+
+
+
+
+
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 </body>
 </html>

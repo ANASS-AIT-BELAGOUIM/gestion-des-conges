@@ -18,7 +18,7 @@ if (!$input || !isset($input['demande_id']) || !isset($input['action'])) {
 
 $demandeId = $input['demande_id'];
 $action = $input['action']; // 'approve' / 'reject'
-$comment = isset($input['comment']) ? trim($input['comment']) : '';
+$comment = isset($input['comment']) ? $input['comment'] : '';
 
 // validation basique id
 try {
@@ -88,6 +88,8 @@ if ($action === 'approve' || $action === 'approuver') {
             }
         } catch (Exception $e) {
             // ignore error on user id conversion
+            echo json_encode(['success' => false, 'message' => 'Demande refusée']);
+
         }
     }
 }

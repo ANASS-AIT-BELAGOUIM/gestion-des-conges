@@ -1,43 +1,35 @@
 <?php
-ini_set('display_errors', 1);
-error_reporting(E_ALL);
-header('Content-Type: application/json');
-
-require("connection.php"); // your clean connection.php
-
+header("Content-Type: application/json");
+require("connection.php");
 use MongoDB\BSON\ObjectId;
 
-try {
-    // Check ID
-    if (!isset($_GET['id']) || empty($_GET['id'])) {
-        echo json_encode(["error" => "No ID provided"]);
-        exit;
-    }
-
-    $id = $_GET['id'];
-
-    // MongoDB collection
-    $collection = $db->holidays;
-
-    // Try to find holiday
-    $holidays = $collection->findOne(["_id" => new ObjectId($id)]);
-
-    if (!$holidays) {
-        echo json_encode(["error" => "Holiday not found"]);
-        exit;
-    }
-
-    // Prepare data for JS
-    $holidayArray = [
-    "id" => (string)$holidays->_id,
-    "titre" => isset($holidays->titre) ? $holidays->titre : "",
-    "description" => isset($holidays->description) ? $holidays->description : "",
-    "date" => isset($holidays->date) ? date("Y-m-d", $holidays->date->toDateTime()->getTimestamp()) : ""
-];
-
-
-    echo json_encode($holidayArray);
-
-} catch (Exception $e) {
-    echo json_encode(["error" => $e->getMessage()]);
+if (!isset($_GET["id"])) {
+    echo json_encode(["error" => "Missing ID"]);
+    exit;
 }
+
+try {
+    $id = new ObjectId($_GET["id"]);
+} catch (Exception $e) {
+    echo json_encode(["error" => "Invalid ObjectId"]);
+    exit;
+}
+
+$collection = $db->holidays;
+$holiday = $collection->findOne(["_id" => $id]);
+
+if (!$holiday) {
+    echo json_encode(["error" => "Holiday not found"]);
+    exit;
+}
+
+// Ici, date est stockée en string dans MongoDB, donc pas besoin de toDateTime
+$date = isset($holiday->date) ? (string)$holiday->date : "";
+
+echo json_encode([
+    "id" => (string)$holiday->_id,
+    "titre" => $holiday->titre ?? "",
+    "description" => $holiday->description ?? "",
+    "date" => substr($date, 0, 10) // on prend juste YYYY-MM-DD
+]);
+?>

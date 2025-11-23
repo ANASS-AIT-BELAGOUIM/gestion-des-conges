@@ -1,14 +1,32 @@
-<?php 
-    require("connection.php");
-    $collection = $db->holidays;
-    $cursor = $collection->find([], ['projection' => ['date' => 1, '_id' => 0]]);
-    $dates = [];
+<?php
+require("connection.php");
+
+header("Content-Type: application/json");
+
+$cursor = $db->holidays->find([]);
+$holidays = [];
+
 foreach ($cursor as $doc) {
-    $dates[] = $doc->date->toDateTime()->format('Y-m-d');
+
+    // 1) نحول UTCDateTime → DateTime → Y-m-d
+    if ($doc['date'] instanceof MongoDB\BSON\UTCDateTime) {
+        $dateObj = $doc['date']->toDateTime();
+        $date = $dateObj->format('Y-m-d');
+    } else {
+        // 2) إذا كان String بصيغة T نسوّيه
+        $date = $doc['date'];
+
+        // إذا كانت فيها T نحيد الوقت
+        if (strpos($date, 'T') !== false) {
+            $date = substr($date, 0, 10); // يأخذ Y-m-d فقط
+        }
+    }
+
+    // daysCount
+    $daysCount = isset($doc['daysCount']) ? (int)$doc['daysCount'] : 1;
+
+    // نضيف للنتيجة
+    $holidays[$date] = $daysCount;
 }
 
-// api 
-header('Content-Type: application/json');
-echo json_encode($dates);
-
-?>
+echo json_encode($holidays, JSON_PRETTY_PRINT);

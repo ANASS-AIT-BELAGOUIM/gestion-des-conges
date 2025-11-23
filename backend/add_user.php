@@ -25,6 +25,7 @@ $insertResult = $users->insertOne([
     'departement' => $_POST['departement'],
     'solde' => floatval($_POST['solde']),
     'date_debut' => $_POST['hireDate'],
+    'date_maj'=>$_POST['hireDate']
 ]);
 
 if($insertResult->getInsertedId()){

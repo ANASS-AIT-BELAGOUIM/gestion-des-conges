@@ -334,7 +334,7 @@ header("Expires: 0");
                                 <div class="modal-footer">
                                     <button type="submit" class="btn btn-primary">Ajouter</button>
 
-                                    <button type="button" id="cancelBtn" class="btn btn-secondary">Annuler</button>
+                                    <button type="button" id="cancelEditBtn" class="btn btn-secondary">Annuler</button>
 
                                 </div>
                             </form>
@@ -347,25 +347,7 @@ header("Expires: 0");
 
 
                     <div id="holidaysList">
-                        <div class="list-item">
-                            <div class="list-item-info">
-                                <div class="list-item-icon holiday">
-                                    <i class="fas fa-calendar-day"></i>
-                                </div>
-                                <div>
-                                    <strong style="color: var(--primary-color);">Jour de l'An</strong>
-                                    <p style="color: #7f8c8d; font-size: 0.85rem; margin-top: 0.2rem;">01 janvier 2025</p>
-                                </div>
-                            </div>
-                            <div class="list-item-actions">
-                                <button class="btn btn-sm btn-primary" onclick="editHoliday(1)" title="Modifier">
-                                    <i class="fas fa-edit"></i>
-                                </button>
-                                <button class="btn btn-sm btn-danger" onclick="deleteHoliday(1)" title="Supprimer">
-                                    <i class="fas fa-trash"></i>
-                                </button>
-                            </div>
-                        </div>
+                        <!-- Holiday items will be loaded here dynamically -->
                     </div>
                 </div>
             </div>
@@ -728,7 +710,19 @@ function updateHoliday() {
     });
 }
 
+ document.addEventListener("DOMContentLoaded", function() {
+    // زر الإغلاق
+    const closeBtn = document.getElementById('closeEditModal');
+    const cancelBtn = document.getElementById('cancelEditBtn');
+    const modal = document.getElementById('editHolidayModal');
+    const form = document.getElementById('editHolidayForm');
 
+    if(closeBtn) closeBtn.addEventListener('click', ()=> modal.classList.remove('active'));
+    if(cancelBtn) cancelBtn.addEventListener('click', ()=>{
+        if(form) form.reset(); // إعادة تعيين الفورم
+        modal.classList.remove('active'); // إغلاق المودال
+    });
+});
 
     </script>
 </body>

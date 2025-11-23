@@ -173,7 +173,7 @@
                     <!-- DURÉE CALCULÉE -->
                     <div class="form-group">
                         <label>Durée totale</label>
-                        <input type="text" value="0 jours" name="jour" readonly style="background: var(--bg-light); cursor: not-allowed;">
+                        <input type="text" value="0 jours" name="jour" id="result" readonly style="background: var(--bg-light); cursor: not-allowed;">
                         <small>Calculée automatiquement (jours ouvrables)</small>
                     </div>
 
@@ -211,7 +211,7 @@
                             Pièce justificative
                         </label>
                         <div class="file-upload">
-                            <input type="file" id="attachment" name="attachment" accept=".pdf,.jpg,.jpeg,.png">
+                            <input type="file" id="attachment" name="justificatif" accept=".pdf,.jpg,.jpeg,.png">
                             <label for="attachment" class="file-upload-label">
                                 <i class="fas fa-cloud-upload-alt"></i>
                                 <div class="file-upload-text">
@@ -269,39 +269,62 @@
         //verifier solde
         var validDays = 0;
         async function calculateDuration() {
-            const startInput = document.getElementById('startDate');
-            const endInput = document.getElementById('endDate');
-            const resultInput = document.querySelector('input[readonly]');
+        const startInput = document.getElementById('startDate');
+        const endInput = document.getElementById('endDate');
+        const resultInput = document.getElementById('result');
 
-            const startDate = new Date(startInput.value);
-            const endDate = new Date(endInput.value);
+        if (!startInput.value || !endInput.value) {
+            resultInput.value = 'Dates invalides';
+            return;
+        }
 
-            if (!startDate || !endDate || endDate < startDate) {
-                resultInput.value = 'Dates invalides';
-                return;
+        const startDate = new Date(startInput.value + "T00:00:00");
+        const endDate = new Date(endInput.value + "T00:00:00");
+
+        if (isNaN(startDate) || isNaN(endDate) || endDate < startDate) {
+            resultInput.value = 'Dates invalides';
+            return;
+        }
+
+        try {
+            // fetch holidays depuis PHP
+            const res = await fetch('../../backend/get_holidays.php');
+            const holidaysRaw = await res.json(); // ex: {"2025-01-11T00:00:00.000+00:00":1, ...}
+
+            // Normalize keys -> YYYY-MM-DD
+            const holidays = {};
+            for (let key in holidaysRaw) {
+                const d = new Date(key);
+                if (!isNaN(d)) {
+                    const iso = d.getFullYear() + '-' +
+                                String(d.getMonth()+1).padStart(2,'0') + '-' +
+                                String(d.getDate()).padStart(2,'0');
+                    holidays[iso] = holidaysRaw[key];
+                }
             }
 
-            // Récupérer la liste des jours fériés depuis PHP(qui se connecte à MongoDB).
-            const res = await fetch('../../backend/get_holidays.php');
-            const holidays = await res.json(); // ["2025-01-01", "2025-05-01", ...]
-            
-            // Calculer les jours ouvrés réels(exclure les samedis, dimanches et les jours fériés).
+            // Calcul des jours ouvrés
             validDays = 0;
-            for (let d = new Date(startDate); d <= endDate; d.setDate(d.getDate() + 1)) {
-                const dayOfWeek = d.getDay(); // 0 = الأحد, 6 = السبت
-                const iso = d.toISOString().substring(0, 10);
+            for (let d = new Date(startDate); d <= endDate; d.setDate(d.getDate()+1)) {
+                const iso = d.getFullYear() + '-' +
+                            String(d.getMonth()+1).padStart(2,'0') + '-' +
+                            String(d.getDate()).padStart(2,'0');
 
+                const dayOfWeek = d.getDay();
                 const isWeekend = (dayOfWeek === 0 || dayOfWeek === 6);
-                const isHoliday = holidays.includes(iso);
 
-                if (!isWeekend && !isHoliday) {
+                if (!isWeekend && !(iso in holidays)) {
                     validDays++;
                 }
             }
 
-            // Afficher
             resultInput.value = validDays + ' jour' + (validDays > 1 ? 's' : '');
+            } catch (err) {
+                console.error(err);
+                resultInput.value = 'Erreur récupération holidays';
+            }
         }
+
 
         // Form Submission
         document.getElementById('leaveRequestForm').addEventListener('submit', async function(e) {

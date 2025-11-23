@@ -1,3 +1,8 @@
+<?php 
+if(isset($_GET['Error'])){
+    echo "<script>alert('password or email not correct')</script>";
+}
+?>
 <!DOCTYPE html>
 <html lang="fr">
 <head>

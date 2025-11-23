@@ -157,7 +157,7 @@ if($todayDay == $lastDay) {
         </nav>
 
         <div class="logout-section">
-            <nav><a href="../backend/logout.php" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Déconnexion</a></nav>
+            <nav><a href="../../backend/logout.php" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Déconnexion</a></nav>
         </div>
     </aside>
 
@@ -211,7 +211,6 @@ if($todayDay == $lastDay) {
     </main>
 </div>
 
-<!-- MODAL DÉTAILS -->
 <div class="modal" id="detailsModal">
     <div class="modal-content">
         <div class="modal-header">
@@ -224,17 +223,14 @@ if($todayDay == $lastDay) {
 </div>
 
 <script>
-// --- Sidebar toggle ---
 function toggleSidebar() {
     document.getElementById('sidebar').classList.toggle('active');
 }
 
-// --- بيانات الطلبات من PHP ---
 var data = <?php echo json_encode($finde); ?>;
 const tbody = document.getElementById('recentRequestsBody');
 tbody.innerHTML = '';
 
-// --- عرض الطلبات في الجدول ---
 data.forEach(demande => {
     tbody.innerHTML += `
         <tr>
@@ -251,7 +247,17 @@ data.forEach(demande => {
     `;
 });
 
-// --- Modal تفاصيل الطلب ---
+function downloadRequest(demande) {
+    const user = <?php echo json_encode($findeOne); ?>;
+    const destinataire = {
+        nom: "Monsieur le Directeur", 
+        adresse: "Adresse du destinataire", 
+        ville: "Ville"
+    }; 
+    downloadLeaveLetter(demande, user, destinataire);
+}
+
+
 function viewDetails(demande) {
     const modal = document.getElementById('detailsModal');
     const body = document.getElementById('modalBody');
@@ -268,6 +274,10 @@ function viewDetails(demande) {
             </button>
             <button onclick='deleteRequest("${demande._id.$oid}")' style="background:#e74c3c; color:white; border:none; padding:0.7rem 1.2rem; border-radius:6px; cursor:pointer; font-weight:600;">
                 <i class="fas fa-trash-alt" style="margin-right:5px;"></i> Supprimer
+            </button>
+            <button onclick='downloadRequest(${JSON.stringify(demande).replace(/'/g,"\\'")})' 
+                style="background:#2980b9; color:white; border:none; padding:0.7rem 1.2rem; border-radius:6px; cursor:pointer; font-weight:600;">
+                <i class="fas fa-download" style="margin-right:5px;"></i> Download
             </button>
         </div>
     `;
@@ -347,6 +357,7 @@ function editRequest(demande) {
             </div>
         </form>
     `;
+            
 
     modal.classList.add('active');
 
@@ -414,7 +425,75 @@ function editRequest(demande) {
     });
 }
 
+function downloadRequest(demande) {
+    const user = <?php echo json_encode([
+        'nom' => $findeOne['nom'] ?? '',
+        'prenom' => $findeOne['prenom'] ?? '',
+        'adresse' => $findeOne['adresse'] ?? 'N/A',
+        'email' => $findeOne['email'] ?? ''
+    ]); ?>;
+
+    // إنشاء عنصر مؤقت يحتوي على كامل محتوى الطلب
+    const content = document.createElement('div');
+    content.innerHTML = `
+        <div style="text-align:right; margin-bottom:20px;">
+            <div class="meta">${new Date().toLocaleDateString('fr-FR')}</div>
+        </div><br>
+
+        <div class="info-grid">
+            <div class="row"><span class="label"></span> ${user.nom} ${user.prenom}</div>
+            <div class="row"><span class="label"></span> ${user.adresse}</div>
+            <div class="row"><span class="label"></span> ${user.email}</div>
+        </div><br><br>
+
+        <div style="text-align:right;">
+            <p>Directrice Générale Mme Samira El Idrissi</p>
+        </div><br><br>
+
+        <div>
+            <p><strong>Objet : Demande de congé</strong></p>
+        </div><br>
+
+        <div class="content">
+            <p>
+                Par la présente, j’ai l’honneur de vous soumettre une demande de congé 
+                de type <strong>${demande.type}</strong> pour la période allant du
+                <strong>${demande.startDate}</strong> au 
+                <strong>${demande.endDate}</strong>, soit une durée totale de
+                <strong>${demande.validDays}</strong>.
+            </p>
+
+            <p>
+                Je vous saurais gré de bien vouloir examiner ma demande et de me communiquer
+                la décision de la direction dans les meilleurs délais.
+            </p>
+
+            <p>
+                Je reste à votre entière disposition pour toute information complémentaire 
+                ou échange supplémentaire concernant cette requête.
+            </p><br><br>
+        </div>
+
+        <div style="text-align:right;" class="signature">
+            <p><strong>${user.nom} ${user.prenom}</strong></p>
+        </div>
+    `;
+
+    // توليد PDF
+    html2pdf().from(content).set({
+        margin: 10,
+        // اسم الملف بدون ID، فقط اسم المستخدم + تاريخ اليوم
+        filename: `demande_conge_${user.nom}_${user.prenom}_${new Date().toISOString().slice(0,10)}.pdf`,
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: { scale: 2 },
+        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+    }).save();
+}
+
+
+
 </script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 
 
 </body>
