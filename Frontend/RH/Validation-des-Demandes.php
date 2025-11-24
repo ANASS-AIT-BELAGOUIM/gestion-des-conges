@@ -17,6 +17,7 @@ if (!$user || $user['type_salaire'] !== "rh") {
     header("Location: ../login.php");
     exit;
 }
+
 // Helper: extract integer days from strings like "5 jours" or numeric
 function extractDays($v)
 {
@@ -102,7 +103,6 @@ foreach ($finde_rh as $d) {
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="css/Validation-des-Demandes.css">
     <style>
-        /* quelques classes صغيرة ضرورية إذا ما كانتش فالـCSS الأصلي */
         .badge {
             padding: 4px 8px;
             border-radius: 6px;
@@ -274,9 +274,7 @@ foreach ($finde_rh as $d) {
                     Demandes en attente de validation
                 </h3>
 
-                <!-- هنا نعرض البطاقات من قاعدة البيانات -->
                 <?php foreach ($demandeRows as $index => $row):
-                    // نعرض فقط الطلبات en attente فهاد الكارد section
                     $statusLower = mb_strtolower($row['status']);
                     if ($statusLower !== 'en attente' && $statusLower !== 'pending') continue;
 
@@ -320,17 +318,27 @@ foreach ($finde_rh as $d) {
                             <button class="btn btn-primary btn-sm" onclick="openRequestDetails('<?php echo $row['_id']; ?>')">
                                 <i class="fas fa-eye"></i> Détails
                             </button>
-                            <!-- <button class="btn btn-success btn-sm btn-approve" data-id="<?php echo $row['_id']; ?>">
-                                <i class="fas fa-check"></i> Approuver
-                            </button>
-                            <button class="btn btn-danger btn-sm btn-reject" data-id="<?php echo $row['_id']; ?>">
-                                <i class="fas fa-times"></i> Refuser
-                            </button> -->
+                            <?php if (mb_strtolower($row['status']) === 'en attente' || mb_strtolower($row['status']) === 'pending'): ?>
+                                <button class="btn btn-success btn-sm btn-approve" data-id="<?php echo $row['_id']; ?>">
+                                    <i class="fas fa-check"></i> Approuver
+                                </button>
+                                <button class="btn btn-danger btn-sm btn-reject" data-id="<?php echo $row['_id']; ?>">
+                                    <i class="fas fa-times"></i> Refuser
+                                </button>
+                            <?php endif; ?>
+                            <!-- زر الاختبار الجديد -->
+                            <?php if (!empty($row['type'])): ?>
+                                <button class="btn btn-info btn-sm btn-test" onclick="alert('Type: <?php echo htmlspecialchars($row['type']); ?>')">
+                                    <i class="fas fa-flask"></i> Test
+                                </button>
+                            <?php endif; ?>
                         </div>
                     </div>
                 <?php endforeach; ?>
-
             </div>
+
+         
+
 
             <!-- TABLEAU DE TOUTES LES DEMANDES -->
             <div class="card">
