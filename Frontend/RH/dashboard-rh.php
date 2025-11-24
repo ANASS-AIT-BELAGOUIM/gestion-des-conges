@@ -439,37 +439,58 @@ function editRequest(demande) {
     endInput.addEventListener('change', calculateDuration);
 
     async function calculateDuration() {
-        const startDate = new Date(startInput.value);
-        const endDate = new Date(endInput.value);
 
-        if (!startDate || !endDate || endDate < startDate) {
+        if (!startInput.value || !endInput.value) {
             resultInput.value = 'Dates invalides';
-            validDays = 0;
             return;
         }
 
-        const res = await fetch('../../backend/get_holidays.php');
-        const holidays = await res.json(); // ["2025-01-01", ...]
+        const startDate = new Date(startInput.value + "T00:00:00");
+        const endDate = new Date(endInput.value + "T00:00:00");
 
-        let days = 0;
-        for (let d = new Date(startDate); d <= endDate; d.setDate(d.getDate() + 1)) {
-            const dayOfWeek = d.getDay();
-            const iso = d.toISOString().substring(0, 10);
-            if (dayOfWeek !== 0 && dayOfWeek !== 6 && !holidays.includes(iso)) {
-                days++;
+        if (isNaN(startDate) || isNaN(endDate) || endDate < startDate) {
+            resultInput.value = 'Dates invalides';
+            return;
+        }
+
+        try {
+            // fetch holidays depuis PHP
+            const res = await fetch('../../backend/get_holidays.php');
+            const holidaysRaw = await res.json(); // ex: {"2025-01-11T00:00:00.000+00:00":1, ...}
+
+            // Normalize keys -> YYYY-MM-DD
+            const holidays = {};
+            for (let key in holidaysRaw) {
+                const d = new Date(key);
+                if (!isNaN(d)) {
+                    const iso = d.getFullYear() + '-' +
+                                String(d.getMonth()+1).padStart(2,'0') + '-' +
+                                String(d.getDate()).padStart(2,'0');
+                    holidays[iso] = holidaysRaw[key];
+                }
+            }
+
+            // Calcul des jours ouvrés
+            validDays = 0;
+            for (let d = new Date(startDate); d <= endDate; d.setDate(d.getDate()+1)) {
+                const iso = d.getFullYear() + '-' +
+                            String(d.getMonth()+1).padStart(2,'0') + '-' +
+                            String(d.getDate()).padStart(2,'0');
+
+                const dayOfWeek = d.getDay();
+                const isWeekend = (dayOfWeek === 0 || dayOfWeek === 6);
+
+                if (!isWeekend && !(iso in holidays)) {
+                    validDays++;
+                }
+            }
+
+            resultInput.value = validDays + ' jour' + (validDays > 1 ? 's' : '');
+            } catch (err) {
+                console.error(err);
+                resultInput.value = 'Erreur récupération holidays';
             }
         }
-
-        const solde = <?php echo $findeOne['solde']; ?>;
-
-        if(days > solde){
-            resultInput.value = 'Solde insuffisant !';
-            validDays = 0;
-        } else {
-            resultInput.value = days + ' jour' + (days > 1 ? 's' : '');
-            validDays = days;
-        }
-    }
 
     // --- إرسال التعديلات
     document.getElementById('editForm').addEventListener('submit', function (e) {
